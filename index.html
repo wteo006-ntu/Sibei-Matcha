@@ -184,7 +184,8 @@
     .art { height:200px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation:none !important; transition:none !important; }
+    *:not(#band-text), *::before, *::after { animation:none !important; transition:none !important; }
+    #band-text { animation-duration:90s; }   /* banner keeps scrolling, just slower */
     html { scroll-behavior:auto; }
   }
 </style>
