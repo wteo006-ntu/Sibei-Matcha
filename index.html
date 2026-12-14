@@ -304,10 +304,11 @@ const SWEETNESS = ["0%", "25%", "50%", "75%", "100%"];
 //   image  : the drink's photo, e.g. "images/classic-matcha-latte.jpg". Put the photo file in the
 //            "images" folder with that exact name. Until the photo exists, the drawing is shown instead.
 //   soldOut: true greys the drink out (optional)
+//   mini   : true draws a small sample-size cup; noStraw: true leaves out the straw (optional)
 //   testOnly: true hides the drink from customers. It only shows when you open the site with ?test
 //            at the end, e.g. https://wteo006-ntu.github.io/Sibei-Matcha/?test
 const DRINKS = [
-  { name: "Test Drink",           category: "Test",     price: 0.50, desc: "For testing payments only. Stripe's minimum is $0.50.",     layers: ["#6f9a3e", "#f4f1e4"], tag: "Test" },
+  { name: "Test Drink",           category: "Test",     price: 0.50, desc: "For testing payments only. Stripe's minimum is $0.50.",     layers: ["#e4ecc9", "#8cbd4a", "#5f8a32"], tag: "Test", mini: true, noStraw: true },
   { name: "Classic Matcha Latte", category: "Latte",    price: 6.50, desc: "Ceremonial-grade matcha over fresh milk. Our everyday hero.", layers: ["#6f9a3e", "#f4f1e4"], tag: "Bestseller", image: "images/classic-matcha-latte.jpg" },
   { name: "Strawberry Matcha",    category: "Latte",    price: 7.50, desc: "House strawberry compote, cold milk, matcha poured on top.",   layers: ["#6f9a3e", "#f6efe4", "#e57b8d"], tag: "Fan fave", image: "images/strawberry-matcha.jpg" },
   { name: "Oat Matcha Latte",     category: "Latte",    price: 7.00, desc: "Creamy oat milk, nutty and smooth.",                          layers: ["#7fa84c", "#efe6d2"], image: "images/oat-matcha-latte.jpg" },
@@ -427,13 +428,13 @@ function glassSVG(d) {
     <ellipse cx="63" cy="148" rx="36" ry="5.5" fill="rgba(45,38,20,.3)" filter="url(#${id}f)"/>
     <ellipse cx="80" cy="151" rx="22" ry="3.5" fill="${tint}" opacity=".35" filter="url(#${id}f)"/>
 
-    ${straw(0, 7, "#2a3d1a")}${straw(-1.8, 1.6, "rgba(255,255,255,.35)")}${straw(2.6, 1.2, "rgba(0,0,0,.25)")}
+    ${d.noStraw ? "" : straw(0, 7, "#2a3d1a") + straw(-1.8, 1.6, "rgba(255,255,255,.35)") + straw(2.6, 1.2, "rgba(0,0,0,.25)")}
     <path d="${body}" fill="rgba(255,255,255,.22)"/>
 
     <g clip-path="url(#${id}l)">
       <rect x="6" y="${Y0}" width="108" height="${Y1 - Y0}" fill="url(#${id}v)" filter="url(#${id}m)"/>
       ${deepIce}
-      <g opacity=".16">${straw(3, 7, "#2a3d1a")}</g>
+      ${d.noStraw ? "" : `<g opacity=".16">${straw(3, 7, "#2a3d1a")}</g>`}
       <rect x="26" y="${Y0}" width="68" height="${Y1 - Y0}" fill="url(#${id}h)"/>
     </g>
 
@@ -502,7 +503,15 @@ function bowlSVG(d) {
   </svg>`;
 }
 
-function drinkArt(d) { return d.hot ? bowlSVG(d) : glassSVG(d); }
+// mini: true draws a small sample-size cup (used for the Test Drink)
+function drinkArt(d) {
+  if (d.hot) return bowlSVG(d);
+  const g = glassSVG(d);
+  if (!d.mini) return g;
+  return '<svg viewBox="0 0 120 160" aria-hidden="true">'
+    + g.replace('<svg viewBox="0 0 120 160" aria-hidden="true">', '<svg x="19" y="45" width="82" height="110" viewBox="0 0 120 160">')
+    + '</svg>';
+}
 
 // Adds the drink's photo on top of its drawing. The photo fades in once loaded;
 // if the file is missing, it is removed and the drawing stays.
