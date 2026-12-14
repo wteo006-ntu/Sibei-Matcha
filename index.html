@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Drinks</title>
+<style>
+  :root { --bg:#faf7f2; --card:#fff; --ink:#2b2420; --muted:#8a7f76; --accent:#b5651d; --line:#eee5da; --wa:#1fa855; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { text-align:center; padding:48px 16px 24px; }
+  header h1 { margin:0; font-size:2.2rem; }
+  header p { margin:8px 0 0; color:var(--muted); }
+  nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:0 16px 24px; }
+  nav button { border:1px solid var(--line); background:var(--card); color:var(--ink); padding:8px 16px; border-radius:999px; cursor:pointer; font:inherit; }
+  nav button.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  main { max-width:1000px; margin:0 auto; padding:0 16px 48px; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .pic { height:170px; display:flex; align-items:center; justify-content:center; font-size:64px; background:#f3ece3; }
+  .pic img { width:100%; height:100%; object-fit:cover; }
+  .body { padding:14px 16px 16px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .name { font-weight:600; font-size:1.05rem; margin:0; }
+  .price { color:var(--accent); font-weight:600; white-space:nowrap; }
+  .desc { color:var(--muted); font-size:.9rem; margin:0; flex:1; }
+  .add { margin-top:8px; border:0; background:var(--accent); color:#fff; padding:10px; border-radius:10px; font:inherit; font-weight:600; cursor:pointer; }
+  .add:hover { filter:brightness(1.08); }
+  .stepper { margin-top:8px; display:flex; align-items:center; justify-content:space-between; border:2px solid var(--accent); border-radius:10px; }
+  .stepper button { border:0; background:none; color:var(--accent); font-size:1.3rem; font-weight:700; width:44px; height:38px; cursor:pointer; }
+  .stepper span { font-weight:600; }
+  .soldout { opacity:.55; }
+  .soldout .add { background:#bbb; cursor:not-allowed; filter:none; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 16px 110px; }
+
+  #cartbar { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); width:min(560px, calc(100% - 32px));
+    background:var(--ink); color:#fff; border-radius:14px; padding:12px 12px 12px 18px; display:none;
+    align-items:center; justify-content:space-between; gap:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); }
+  #cartbar.show { display:flex; }
+  #cartbar button, .send { border:0; background:var(--wa); color:#fff; padding:10px 16px; border-radius:10px; font:inherit; font-weight:600; cursor:pointer; }
+
+  dialog { border:0; border-radius:16px; padding:0; width:min(440px, calc(100% - 32px)); }
+  dialog::backdrop { background:rgba(0,0,0,.4); }
+  .sheet { padding:20px; display:flex; flex-direction:column; gap:12px; }
+  .sheet h2 { margin:0; font-size:1.3rem; }
+  .items { margin:0; padding:0; list-style:none; border-bottom:1px solid var(--line); }
+  .items li { display:flex; justify-content:space-between; padding:6px 0; }
+  .total { display:flex; justify-content:space-between; font-weight:700; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.9rem; color:var(--muted); }
+  input, textarea { font:inherit; padding:10px; border:1px solid var(--line); border-radius:10px; color:var(--ink); }
+  .actions { display:flex; gap:8px; justify-content:flex-end; }
+  .cancel { border:1px solid var(--line); background:#fff; color:var(--ink); padding:10px 16px; border-radius:10px; font:inherit; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="shop-name"></h1>
+  <p id="tagline"></p>
+</header>
+<nav id="filters"></nav>
+<main id="menu"></main>
+<footer id="footer"></footer>
+
+<div id="cartbar">
+  <span id="cartsummary"></span>
+  <button id="checkout">Checkout</button>
+</div>
+
+<dialog id="dlg">
+  <form class="sheet" method="dialog" id="orderform">
+    <h2>Your order</h2>
+    <ul class="items" id="items"></ul>
+    <div class="total"><span>Total</span><span id="total"></span></div>
+    <label>Your name *<input id="cname" required autocomplete="name"></label>
+    <label>Pickup / delivery time<input id="ctime" placeholder="e.g. 3pm today"></label>
+    <label>Notes<textarea id="cnotes" rows="2" placeholder="e.g. less sugar, no ice"></textarea></label>
+    <div class="actions">
+      <button type="button" class="cancel" id="cancel">Back</button>
+      <button type="submit" class="send">Send order on WhatsApp</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// ===================== EDIT THIS SECTION =====================
+const SHOP_NAME = "My Drinks";
+const TAGLINE   = "Freshly made. Add drinks and order on WhatsApp.";
+const CURRENCY  = "$";
+const FOOTER    = "Orders are confirmed on WhatsApp.";
+
+// Your WhatsApp Business number: country code + number, digits only (no +, spaces or dashes).
+// Example for Singapore +65 9123 4567 -> "6591234567"
+const WHATSAPP_NUMBER = "6581270360";
+
+// Your drinks. image is optional: put photos in an "images" folder, e.g. "images/latte.jpg".
+// If there is no image, the emoji is shown instead. Set soldOut: true to grey a drink out.
+const DRINKS = [
+  { name: "Iced Latte",           category: "Coffee", price: 5.50, desc: "Double espresso, fresh milk, ice",  emoji: "☕", image: "" },
+  { name: "Mocha",                category: "Coffee", price: 6.00, desc: "Espresso, chocolate, steamed milk", emoji: "☕", image: "" },
+  { name: "Brown Sugar Milk Tea", category: "Tea",    price: 5.00, desc: "Black tea, brown sugar, pearls",    emoji: "🧋", image: "" },
+  { name: "Matcha Latte",         category: "Tea",    price: 6.00, desc: "Ceremonial matcha, oat milk",       emoji: "🍵", image: "" },
+  { name: "Lemon Iced Tea",       category: "Tea",    price: 4.00, desc: "Fresh lemon, light sweetness",      emoji: "🍋", image: "" },
+  { name: "Mango Smoothie",       category: "Fruit",  price: 6.50, desc: "Fresh mango, yogurt, honey",        emoji: "🥭", image: "", soldOut: true },
+];
+// =============================================================
+
+
+const $ = id => document.getElementById(id);
+$("shop-name").textContent = SHOP_NAME;
+$("tagline").textContent = TAGLINE;
+$("footer").textContent = FOOTER;
+document.title = SHOP_NAME;
+
+const cart = {};              // drink name -> quantity
+let currentCategory = "All";
+const money = n => CURRENCY + n.toFixed(2);
+const byName = Object.fromEntries(DRINKS.map(d => [d.name, d]));
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function setQty(name, qty) {
+  if (qty <= 0) delete cart[name]; else cart[name] = qty;
+  render();
+}
+
+function cartLines() {
+  return Object.entries(cart).map(([name, qty]) => ({ name, qty, sub: byName[name].price * qty }));
+}
+
+function render() {
+  const menu = $("menu");
+  menu.innerHTML = "";
+  DRINKS.filter(d => currentCategory === "All" || d.category === currentCategory).forEach(d => {
+    const card = el("div", "card" + (d.soldOut ? " soldout" : ""));
+    const pic = el("div", "pic", d.emoji || "🥤");
+    if (d.image) {
+      const img = document.createElement("img");
+      img.src = d.image; img.alt = d.name;
+      img.onload = () => { pic.textContent = ""; pic.appendChild(img); };
+    }
+    const body = el("div", "body");
+    const row = el("div", "row");
+    row.append(el("h3", "name", d.name), el("span", "price", money(d.price)));
+    body.append(row, el("p", "desc", d.desc || ""));
+
+    const qty = cart[d.name] || 0;
+    if (qty > 0) {
+      const st = el("div", "stepper");
+      const minus = el("button", "", "−"); minus.onclick = () => setQty(d.name, qty - 1);
+      const plus  = el("button", "", "+"); plus.onclick  = () => setQty(d.name, qty + 1);
+      st.append(minus, el("span", "", qty + " in order"), plus);
+      body.append(st);
+    } else {
+      const btn = el("button", "add", d.soldOut ? "Sold out" : "Add");
+      btn.disabled = !!d.soldOut;
+      btn.onclick = () => setQty(d.name, 1);
+      body.append(btn);
+    }
+    card.append(pic, body);
+    menu.appendChild(card);
+  });
+
+  const lines = cartLines();
+  const count = lines.reduce((s, l) => s + l.qty, 0);
+  const total = lines.reduce((s, l) => s + l.sub, 0);
+  $("cartbar").classList.toggle("show", count > 0);
+  $("cartsummary").textContent = `${count} drink${count === 1 ? "" : "s"} · ${money(total)}`;
+}
+
+// Category filter buttons
+const nav = $("filters");
+["All", ...new Set(DRINKS.map(d => d.category))].forEach(c => {
+  const b = el("button", c === "All" ? "active" : "", c);
+  b.onclick = () => {
+    nav.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    currentCategory = c;
+    render();
+  };
+  nav.appendChild(b);
+});
+
+// Checkout
+$("checkout").onclick = () => {
+  const items = $("items");
+  items.innerHTML = "";
+  let total = 0;
+  cartLines().forEach(l => {
+    total += l.sub;
+    const li = el("li");
+    li.append(el("span", "", `${l.qty} x ${l.name}`), el("span", "", money(l.sub)));
+    items.appendChild(li);
+  });
+  $("total").textContent = money(total);
+  $("dlg").showModal();
+};
+$("cancel").onclick = () => $("dlg").close();
+
+$("orderform").onsubmit = e => {
+  e.preventDefault();
+  if (!WHATSAPP_NUMBER) {
+    alert("WhatsApp number isn't set yet. Put your number in WHATSAPP_NUMBER in index.html.");
+    return;
+  }
+  const lines = cartLines();
+  const total = lines.reduce((s, l) => s + l.sub, 0);
+  let msg = "Hi! I'd like to order:\n";
+  lines.forEach(l => { msg += `• ${l.qty} x ${l.name} (${money(l.sub)})\n`; });
+  msg += `Total: ${money(total)}\n\n`;
+  msg += `Name: ${$("cname").value.trim()}\n`;
+  if ($("ctime").value.trim())  msg += `Pickup/delivery: ${$("ctime").value.trim()}\n`;
+  if ($("cnotes").value.trim()) msg += `Notes: ${$("cnotes").value.trim()}\n`;
+
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  $("dlg").close();
+  Object.keys(cart).forEach(k => delete cart[k]);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
