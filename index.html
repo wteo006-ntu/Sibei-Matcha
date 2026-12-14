@@ -335,8 +335,8 @@ const FOOTER    = "We'll confirm your order and payment on WhatsApp.";
 const WHATSAPP_NUMBER = "6581270360";
 
 // Shown in the footer (and on contact.html, which has its own copy of these at the top)
-const CONTACT_PHONE = "+65 8127 0360";
-const CONTACT_EMAIL = "wteo006@gmail.com";
+const CONTACT_PHONE = "+65 xxxxxxxx";
+const CONTACT_EMAIL = "xxxxx@gmail.com";
 
 // Online payment with Stripe (card, Apple Pay, Google Pay, PayNow). See README, "Stripe payments".
 // Paste your Cloudflare Worker address here, e.g. "https://sibei-pay.yourname.workers.dev".
@@ -585,10 +585,11 @@ $("footer-name").textContent = SHOP_NAME;
 $("eyebrow").textContent = EYEBROW;
 $("tagline").textContent = TAGLINE;
 $("footer").textContent = FOOTER;
+// Footer contact details (shown as plain text, not links, while they still contain "xxx")
 $("foot-tel").textContent = CONTACT_PHONE;
-$("foot-tel").href = "tel:" + CONTACT_PHONE.replace(/[^\d+]/g, "");
+if (!/x{3,}/i.test(CONTACT_PHONE)) $("foot-tel").href = "tel:" + CONTACT_PHONE.replace(/[^\d+]/g, "");
 $("foot-mail").textContent = CONTACT_EMAIL;
-$("foot-mail").href = "mailto:" + CONTACT_EMAIL;
+if (!/x{3,}/i.test(CONTACT_EMAIL)) $("foot-mail").href = "mailto:" + CONTACT_EMAIL;
 
 const words = SHOP_NAME.trim().split(/\s+/);
 const h1 = $("hero-title");

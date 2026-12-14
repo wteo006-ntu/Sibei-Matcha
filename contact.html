@@ -208,9 +208,10 @@
 <script>
 // ===================== EDIT THIS SECTION =====================
 const SHOP_NAME     = "Sibei Matcha";
-const PHONE_DISPLAY = "+65 8127 0360";        // how the number is shown
-const PHONE_DIGITS  = "6581270360";           // country code + number, digits only (for WhatsApp and calling)
-const EMAIL         = "wteo006@gmail.com";
+const PHONE_DISPLAY   = "+65 xxxxxxxx";     // phone number shown on the page (Call button uses this)
+const EMAIL           = "xxxxx@gmail.com";  // email shown on the page
+const WHATSAPP_DIGITS = "6581270360";       // used by "Chat with us" and "Send on WhatsApp": country code + number, digits only
+// While the phone or email above still contains "xxx", its Call / Send email / Copy buttons are hidden.
 // =============================================================
 
 const $ = id => document.getElementById(id);
@@ -220,9 +221,19 @@ document.querySelectorAll("[data-email]").forEach(n => n.textContent = EMAIL);
 document.title = "Contact us · " + SHOP_NAME;
 $("year").textContent = new Date().getFullYear();
 
-$("wa-link").href   = `https://wa.me/${PHONE_DIGITS}`;
-$("tel-link").href  = `tel:+${PHONE_DIGITS}`;
+const isPlaceholder = v => /x{3,}/i.test(v);
+$("wa-link").href   = `https://wa.me/${WHATSAPP_DIGITS}`;
+$("tel-link").href  = "tel:" + PHONE_DISPLAY.replace(/[^\d+]/g, "");
 $("mail-link").href = `mailto:${EMAIL}?subject=${encodeURIComponent("Hello " + SHOP_NAME)}`;
+if (isPlaceholder(PHONE_DISPLAY)) {
+  $("tel-link").remove();
+  document.querySelector('[data-copy="phone"]').remove();
+}
+if (isPlaceholder(EMAIL)) {
+  $("mail-link").remove();
+  document.querySelector('[data-copy="email"]').remove();
+  $("send-mail").remove();
+}
 
 function toast(text) {
   const t = $("toast");
@@ -254,7 +265,7 @@ $("msgform").onsubmit = e => {
   if (viaEmail) {
     location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Message from " + name)}&body=${encodeURIComponent(text + sign)}`;
   } else {
-    window.open(`https://wa.me/${PHONE_DIGITS}?text=${encodeURIComponent(`Hi ${SHOP_NAME}! ${text}${sign}`)}`, "_blank", "noopener");
+    window.open(`https://wa.me/${WHATSAPP_DIGITS}?text=${encodeURIComponent(`Hi ${SHOP_NAME}! ${text}${sign}`)}`, "_blank", "noopener");
   }
 };
 </script>
