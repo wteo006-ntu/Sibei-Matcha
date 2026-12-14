@@ -168,7 +168,11 @@
   .send { display:flex; align-items:center; justify-content:center; gap:10px; border:0; background:var(--m700); color:#fff;
     font-weight:700; font-size:1rem; padding:16px; border-radius:999px; cursor:pointer; transition:background .15s; }
   .send:hover { background:var(--m900); }
-  .note { text-align:center; font-size:.8rem; color:var(--muted); margin:-6px 0 0; }
+  .send:disabled { opacity:.7; cursor:wait; }
+  .send.alt { background:#fff; color:var(--m900); border:1.5px solid var(--line); margin-top:-6px; }
+  .send.alt:hover { background:var(--m100); }
+  .note { text-align:center; font-size:.8rem; color:var(--muted); margin:-6px 0 0; line-height:1.5; }
+  .notice-text { margin:0; color:var(--muted); line-height:1.55; }
 
   @media (max-width:760px) {
     .hero { grid-template-columns:1fr; }
@@ -243,12 +247,27 @@
     <fieldset id="sweet-wrap"><legend>Sweetness</legend><div class="opts" id="sweet"></div></fieldset>
     <label>Pickup / delivery time<input id="ctime" placeholder="e.g. 3pm today"></label>
     <label>Notes<textarea id="cnotes" rows="2" placeholder="e.g. oat milk, less ice"></textarea></label>
-    <button type="submit" class="send">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-      Send order on WhatsApp
+    <button type="submit" class="send" id="pay-btn">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Pay now <span id="pay-total"></span></span>
     </button>
-    <p class="note">WhatsApp opens with your order typed out. Just press send.</p>
+    <button type="submit" class="send" id="wa-btn">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span id="wa-label">Send order on WhatsApp</span>
+    </button>
+    <p class="note" id="pay-note"></p>
   </form>
+</dialog>
+
+<dialog id="notice" aria-labelledby="notice-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="notice-title" tabindex="-1" autofocus></h2>
+      <button type="button" class="x" id="notice-close" aria-label="Close">✕</button>
+    </div>
+    <p class="notice-text" id="notice-text"></p>
+    <button type="button" class="send" id="notice-action"></button>
+  </div>
 </dialog>
 
 <script>
@@ -263,6 +282,13 @@ const FOOTER    = "We'll confirm your order and payment on WhatsApp.";
 // Your WhatsApp Business number: country code + number, digits only (no +, spaces or dashes).
 const WHATSAPP_NUMBER = "6581270360";
 
+// Online payment with Stripe (card, Apple Pay, Google Pay, PayNow). See README, "Stripe payments".
+// Paste your Cloudflare Worker address here, e.g. "https://sibei-pay.yourname.workers.dev".
+// Leave it empty ("") to turn online payment off.
+const STRIPE_WORKER_URL = "https://sibeimatcha.wteo006.workers.dev";
+// true = customers can also order on WhatsApp and pay later. false = online payment only.
+const ALLOW_PAY_LATER = true;
+
 // Sweetness choices shown at checkout. Use [] to hide.
 const SWEETNESS = ["0%", "25%", "50%", "75%", "100%"];
 
@@ -273,7 +299,10 @@ const SWEETNESS = ["0%", "25%", "50%", "75%", "100%"];
 //   image  : the drink's photo, e.g. "images/classic-matcha-latte.jpg". Put the photo file in the
 //            "images" folder with that exact name. Until the photo exists, the drawing is shown instead.
 //   soldOut: true greys the drink out (optional)
+//   testOnly: true hides the drink from customers. It only shows when you open the site with ?test
+//            at the end, e.g. https://wteo006-ntu.github.io/Sibei-Matcha/?test
 const DRINKS = [
+  { name: "Test Drink",           category: "Test",     price: 0.50, desc: "For testing payments only. Stripe's minimum is $0.50.",     layers: ["#6f9a3e", "#f4f1e4"], tag: "Test", testOnly: true },
   { name: "Classic Matcha Latte", category: "Latte",    price: 6.50, desc: "Ceremonial-grade matcha over fresh milk. Our everyday hero.", layers: ["#6f9a3e", "#f4f1e4"], tag: "Bestseller", image: "images/classic-matcha-latte.jpg" },
   { name: "Strawberry Matcha",    category: "Latte",    price: 7.50, desc: "House strawberry compote, cold milk, matcha poured on top.",   layers: ["#6f9a3e", "#f6efe4", "#e57b8d"], tag: "Fan fave", image: "images/strawberry-matcha.jpg" },
   { name: "Oat Matcha Latte",     category: "Latte",    price: 7.00, desc: "Creamy oat milk, nutty and smooth.",                          layers: ["#7fa84c", "#efe6d2"], image: "images/oat-matcha-latte.jpg" },
@@ -288,6 +317,8 @@ const DRINKS = [
 const $ = id => document.getElementById(id);
 const money = n => CURRENCY + Number(n).toFixed(2);
 const byName = Object.fromEntries(DRINKS.map(d => [d.name, d]));
+const SHOW_TEST = new URLSearchParams(location.search).has("test");
+const MENU = DRINKS.filter(d => !d.testOnly || SHOW_TEST);   // drinks customers can see
 const cart = {};                 // drink name -> quantity
 let currentCategory = "All";
 let lastCount = 0;
@@ -496,7 +527,7 @@ if (words.length > 1) {
   h1.textContent = SHOP_NAME;
 }
 
-const heroDrink = DRINKS.find(d => !d.hot && !d.soldOut) || DRINKS[0];
+const heroDrink = MENU.find(d => !d.hot && !d.soldOut && !d.testOnly) || MENU[0];
 if (heroDrink) {
   const heroArt = $("hero-art");
   heroArt.querySelector(".blob").style.background = studioBg(heroDrink);
@@ -568,7 +599,7 @@ function drinkCard(d) {
 function render() {
   const grid = $("grid");
   grid.innerHTML = "";
-  DRINKS.filter(d => currentCategory === "All" || d.category === currentCategory)
+  MENU.filter(d => currentCategory === "All" || d.category === currentCategory)
         .forEach(d => grid.appendChild(drinkCard(d)));
 
   const lines = cartLines();
@@ -586,7 +617,7 @@ function render() {
 }
 
 const nav = $("filters");
-["All", ...new Set(DRINKS.map(d => d.category))].forEach(c => {
+["All", ...new Set(MENU.map(d => d.category))].forEach(c => {
   const b = el("button", "chip" + (c === "All" ? " active" : ""), c);
   b.onclick = () => {
     nav.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
@@ -629,38 +660,163 @@ $("checkout").onclick = () => {
     items.appendChild(li);
   });
   $("total").textContent = money(total);
+  if ($("pay-total")) $("pay-total").textContent = "· " + money(total);
   dlg.showModal();
 };
 $("close").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 
-$("orderform").onsubmit = e => {
-  e.preventDefault();
-  if (!WHATSAPP_NUMBER) {
-    alert("WhatsApp number isn't set yet. Put your number in WHATSAPP_NUMBER in index.html.");
-    return;
-  }
-  const lines = cartLines();
-  const total = lines.reduce((s, l) => s + l.sub, 0);
+// ---------- Payment options ----------
+const PAY_ONLINE = !!STRIPE_WORKER_URL;
+const WORKER = STRIPE_WORKER_URL.replace(/\/+$/, "");
+if (PAY_ONLINE) {
+  $("wa-btn").classList.add("alt");
+  $("wa-label").textContent = "Order on WhatsApp, pay later";
+  if (!ALLOW_PAY_LATER) $("wa-btn").remove();
+  $("pay-note").textContent = "Card · Apple Pay · Google Pay · PayNow. Secure payment by Stripe. After paying, you'll send the order to us on WhatsApp.";
+  document.querySelector(".how").innerHTML = "<li><b>1</b>Add your drinks</li><li><b>2</b>Pay online</li><li><b>3</b>Confirm on WhatsApp</li>";
+} else {
+  $("pay-btn").remove();
+  $("pay-note").textContent = "WhatsApp opens with your order typed out. Just press send.";
+}
+
+function newRef() {
+  const initials = SHOP_NAME.split(/\s+/).map(w => w[0] || "").join("").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) || "ORD";
+  return initials + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+
+function collectOrder() {
   const sweet = document.querySelector('input[name="sweet"]:checked');
-  const time = $("ctime").value.trim(), notes = $("cnotes").value.trim();
+  return {
+    ref: newRef(),
+    items: cartLines().map(l => ({ name: l.d.name, qty: l.qty })),
+    name: $("cname").value.trim(),
+    sweetness: sweet ? sweet.value : "",
+    time: $("ctime").value.trim(),
+    notes: $("cnotes").value.trim(),
+  };
+}
 
-  let msg = `Hi ${SHOP_NAME}! I'd like to order:\n`;
-  lines.forEach(l => { msg += `• ${l.qty} x ${l.d.name} (${money(l.sub)})\n`; });
-  msg += `Total: ${money(total)}\n\n`;
-  msg += `Name: ${$("cname").value.trim()}\n`;
-  if (sweet) msg += `Sweetness: ${sweet.value}\n`;
-  if (time)  msg += `Pickup/delivery: ${time}\n`;
-  if (notes) msg += `Notes: ${notes}\n`;
+function orderTotal(o) { return o.items.reduce((s, i) => s + (byName[i.name] ? byName[i.name].price * i.qty : 0), 0); }
 
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-  dlg.close();
-  $("orderform").reset();
+// paidTotal: amount paid online (in dollars), or null if not paid yet
+function whatsappMessage(o, paidTotal) {
+  if (!o.items.length) return `Hi ${SHOP_NAME}! I've paid online for order ${o.ref} (${money(paidTotal || 0)}).`;
+  let msg = `Hi ${SHOP_NAME}! I'd like to order (ref ${o.ref}):\n`;
+  o.items.forEach(i => { const d = byName[i.name]; msg += `• ${i.qty} x ${i.name}${d ? ` (${money(d.price * i.qty)})` : ""}\n`; });
+  msg += `Total: ${money(paidTotal != null ? paidTotal : orderTotal(o))}\n`;
+  msg += paidTotal != null ? "✅ PAID online (Stripe)\n\n" : "\n";
+  if (o.name)      msg += `Name: ${o.name}\n`;
+  if (o.sweetness) msg += `Sweetness: ${o.sweetness}\n`;
+  if (o.time)      msg += `Pickup/delivery: ${o.time}\n`;
+  if (o.notes)     msg += `Notes: ${o.notes}\n`;
+  return msg;
+}
+
+function openWhatsApp(o, paidTotal) {
+  if (!WHATSAPP_NUMBER) { alert("WhatsApp number isn't set yet. Put your number in WHATSAPP_NUMBER in index.html."); return; }
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage(o, paidTotal))}`, "_blank", "noopener");
+}
+
+function clearCart() {
   Object.keys(cart).forEach(k => delete cart[k]);
   render();
+}
+
+// Simple message box (payment received / cancelled / problems)
+const notice = $("notice");
+function showNotice(title, text, actionLabel, action) {
+  $("notice-title").textContent = title;
+  $("notice-text").textContent = text;
+  const btn = $("notice-action");
+  btn.hidden = !action;
+  btn.textContent = actionLabel || "";
+  btn.onclick = action;
+  if (!notice.open) notice.showModal();
+}
+$("notice-close").onclick = () => notice.close();
+notice.addEventListener("click", e => { if (e.target === notice) notice.close(); });
+
+async function payWithStripe(o) {
+  const btn = $("pay-btn"), label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Opening secure payment…";
+  try {
+    localStorage.setItem("pendingOrder", JSON.stringify(o));
+    const res = await fetch(WORKER + "/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(o),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) throw new Error(data.error || "Online payment couldn't start.");
+    location.href = data.url;            // go to Stripe's secure payment page
+  } catch (err) {
+    const msg = err instanceof TypeError ? "Couldn't reach the payment service." : err.message;
+    alert(msg + (ALLOW_PAY_LATER ? " Please try again, or order on WhatsApp and pay later." : " Please try again."));
+    btn.disabled = false;
+    btn.innerHTML = label;
+  }
+}
+
+$("orderform").onsubmit = e => {
+  e.preventDefault();
+  const o = collectOrder();
+  const choice = e.submitter ? e.submitter.id : (PAY_ONLINE ? "pay-btn" : "wa-btn");
+  if (choice === "pay-btn") { payWithStripe(o); return; }
+
+  openWhatsApp(o, null);
+  dlg.close();
+  $("orderform").reset();
+  clearCart();
 };
 
+// When the customer comes back from Stripe
+async function handlePaymentReturn() {
+  const q = new URLSearchParams(location.search);
+  const sessionId = q.get("paid"), cancelled = q.has("cancelled");
+  if (!sessionId && !cancelled) return;
+  history.replaceState(null, "", location.pathname + location.hash);
+
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem("pendingOrder")); } catch (_) {}
+
+  if (cancelled) {
+    if (o) {
+      o.items.forEach(i => { if (byName[i.name] && !byName[i.name].soldOut) cart[i.name] = i.qty; });
+      render();
+      $("cname").value = o.name || ""; $("ctime").value = o.time || ""; $("cnotes").value = o.notes || "";
+    }
+    showNotice("Payment cancelled", "No money was taken. Your drinks are still in your order whenever you're ready.", "Back to checkout", () => { notice.close(); $("checkout").click(); });
+    return;
+  }
+
+  showNotice("Checking your payment…", "Just a moment.", null, null);
+  try {
+    const res = await fetch(`${WORKER}/session?id=${encodeURIComponent(sessionId)}`);
+    const s = await res.json();
+    if (!res.ok) throw new Error(s.error);
+    const order = o && o.ref === s.ref ? o : { ref: s.ref || "", items: [] };
+    if (s.paid) {
+      localStorage.removeItem("pendingOrder");
+      const paid = (s.total || 0) / 100;
+      showNotice("Payment received 🎉",
+        `Thank you! Order ${order.ref}: ${money(paid)} paid. Last step: send your order to us on WhatsApp so we can start making it.`,
+        "Send order on WhatsApp", () => openWhatsApp(order, paid));
+    } else {
+      showNotice("Payment not completed",
+        `We haven't received the payment for order ${order.ref} yet. If you paid by PayNow it can take a moment. Message us on WhatsApp and we'll check.`,
+        "Message us on WhatsApp", () => openWhatsApp(order, null));
+    }
+  } catch (_) {
+    showNotice("Couldn't check your payment",
+      "Please message us on WhatsApp with your order and we'll confirm your payment.",
+      "Message us on WhatsApp", () => openWhatsApp(o || { ref: "", items: [] }, null));
+  }
+}
+
 render();
+if (PAY_ONLINE) handlePaymentReturn();
 </script>
 </body>
 </html>
