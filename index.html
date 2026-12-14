@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sibei Matcha</title>
+<link rel="icon" type="image/svg+xml" href="logo/sibei-matcha-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png">
+<link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<meta name="description" content="Matcha drinks, whisked fresh. Order online and pay by card, Apple Pay, Google Pay or PayNow.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sibei Matcha">
+<meta property="og:description" content="Matcha drinks, whisked fresh. Order online and pay by card, Apple Pay, Google Pay or PayNow.">
+<meta property="og:url" content="https://wteo006-ntu.github.io/Sibei-Matcha/">
+<meta property="og:image" content="https://wteo006-ntu.github.io/Sibei-Matcha/logo/share-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f7f5ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +44,8 @@
     border-bottom:1px solid transparent; transition:border-color .2s; }
   .topbar.scrolled { border-color:var(--line); }
   .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em; text-decoration:none; color:var(--ink); }
-  .logo { width:34px; height:34px; border-radius:50%; background:var(--m700); display:grid; place-items:center; }
+  .logo { width:36px; height:36px; display:block; }
+  .foot-logo { display:block; width:60px; height:60px; margin:0 auto 10px; }
   .topbar .cta { text-decoration:none; font-weight:600; font-size:.9rem; color:var(--m700); padding:9px 16px; border-radius:999px; background:var(--m100); }
 
   /* ---------- Hero ---------- */
@@ -111,11 +124,25 @@
   .stepper button { width:36px; height:36px; border-radius:50%; border:0; background:#fff; color:var(--m700);
     font-size:1.2rem; font-weight:700; cursor:pointer; display:grid; place-items:center; }
   .stepper span { min-width:28px; text-align:center; font-weight:700; color:var(--m900); }
+  .stepper input.qty { width:42px; padding:6px 0; border:0; border-radius:8px; background:transparent; text-align:center;
+    font-weight:700; color:var(--m900); -moz-appearance:textfield; appearance:textfield; }
+  .stepper input.qty:focus { background:#fff; outline:2px solid var(--m500); }
+  .stepper input.qty::-webkit-outer-spin-button, .stepper input.qty::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .stepper.sm { display:inline-flex; padding:3px; margin-top:6px; }
+  .stepper.sm button { width:28px; height:28px; font-size:1rem; }
+  .stepper.sm input.qty { width:36px; padding:4px 0; font-size:.9rem; }
+  .items .nm .each { display:inline-block; margin-left:8px; color:var(--muted); font-size:.8rem; font-weight:500; }
   .card.soldout .art > svg { filter:grayscale(1); opacity:.5; }
   .soldtxt { font-size:.85rem; font-weight:600; color:var(--muted); }
 
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px var(--pad) 130px; border-top:1px solid var(--line); max-width:1100px; margin:0 auto; }
   footer strong { font-family:"Fraunces",Georgia,serif; font-size:1.2rem; color:var(--m900); display:block; margin-bottom:6px; }
+  .foot-links { margin:10px 0 0; line-height:1.8; }
+  .foot-links a { color:var(--m700); font-weight:600; text-decoration:none; }
+  .foot-links a:hover { text-decoration:underline; }
+  .top-links { display:flex; gap:6px; align-items:center; }
+  .toplink { text-decoration:none; font-weight:600; font-size:.9rem; color:var(--m700); padding:9px 16px; border-radius:999px; }
+  .toplink:hover, .toplink.on { background:var(--m100); }
 
   /* ---------- Cart bar ---------- */
   .cartbar { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30;
@@ -144,7 +171,22 @@
   .sheet h2:focus { outline:none; }
   .x { border:0; background:var(--m100); width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:1rem; color:var(--m900); }
   .items { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
-  .items li { display:flex; align-items:center; gap:12px; }
+  .items li { display:flex; flex-direction:column; gap:8px; }
+  .items .line { display:flex; align-items:center; gap:12px; }
+  .sweet-wrap { display:flex; flex-direction:column; gap:10px; padding-left:58px; }
+  .item-sweet { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .sw-head { flex-basis:100%; display:flex; align-items:center; gap:8px; min-height:26px; }
+  .sw-head small { font-size:.75rem; font-weight:700; color:var(--muted); }
+  .sw-head strong { font-size:.8rem; color:var(--m900); min-width:44px; text-align:center; }
+  .mini-btn { width:28px; height:28px; padding:0; border-radius:50%; border:1.5px solid var(--line); background:#fff;
+    color:var(--m700); font-weight:700; line-height:1; cursor:pointer; }
+  .mini-btn:disabled { opacity:.35; cursor:default; }
+  .mini-btn.del { margin-left:4px; font-size:.75rem; color:var(--muted); }
+  .add-sweet { align-self:flex-start; border:1.5px dashed var(--m300); background:none; color:var(--m700);
+    font-weight:600; font-size:.8rem; padding:8px 13px; border-radius:999px; cursor:pointer; }
+  .add-sweet:hover { background:var(--m100); }
+  .opts.item-sweet span { padding:6px 10px; font-size:.8rem; }
+  @media (max-width:420px) { .sweet-wrap { padding-left:0; } }
   .mini { position:relative; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; flex:none; overflow:hidden; }
   .mini img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .mini svg { height:40px; margin-top:4px; }
@@ -194,10 +236,13 @@
 
 <header class="topbar" id="topbar">
   <a class="brand" href="#top">
-    <span class="logo"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 19C5 11 11 5 19 5c0 8-6 14-14 14z" fill="#b9d08a"/><path d="M5 19l8-8" stroke="#1f2e14" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+    <img class="logo" src="logo/sibei-matcha-mark.svg" alt="" width="36" height="36">
     <span id="brand-name"></span>
   </a>
-  <a class="cta" href="#menu">Menu</a>
+  <nav class="top-links">
+    <a class="toplink on" href="#menu" aria-current="page">Menu</a>
+    <a class="toplink" href="contact.html">Contact Us</a>
+  </nav>
 </header>
 
 <section class="hero" id="top">
@@ -228,8 +273,10 @@
 </section>
 
 <footer>
+  <img class="foot-logo" src="logo/sibei-matcha-mark.svg" alt="" width="60" height="60">
   <strong id="footer-name"></strong>
   <span id="footer"></span>
+  <p class="foot-links"><a href="contact.html">Contact us</a> · <a id="foot-tel"></a> · <a id="foot-mail"></a></p>
 </footer>
 
 <div class="cartbar" id="cartbar">
@@ -248,7 +295,6 @@
     <div class="total"><span>Total</span><span id="total"></span></div>
     <label>Your name<input id="cname" required autocomplete="name" placeholder="e.g. Alex"></label>
     <label>Mobile number<input id="cphone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 9123 4567"></label>
-    <fieldset id="sweet-wrap"><legend>Sweetness</legend><div class="opts" id="sweet"></div></fieldset>
     <label>Pickup / delivery time<input id="ctime" placeholder="e.g. 3pm today"></label>
     <label>Notes<textarea id="cnotes" rows="2" placeholder="e.g. oat milk, less ice"></textarea></label>
     <button type="submit" class="send" id="pay-btn">
@@ -288,6 +334,10 @@ const FOOTER    = "We'll confirm your order and payment on WhatsApp.";
 // Your WhatsApp Business number: country code + number, digits only (no +, spaces or dashes).
 const WHATSAPP_NUMBER = "6581270360";
 
+// Shown in the footer (and on contact.html, which has its own copy of these at the top)
+const CONTACT_PHONE = "+65 8127 0360";
+const CONTACT_EMAIL = "wteo006@gmail.com";
+
 // Online payment with Stripe (card, Apple Pay, Google Pay, PayNow). See README, "Stripe payments".
 // Paste your Cloudflare Worker address here, e.g. "https://sibei-pay.yourname.workers.dev".
 // Leave it empty ("") to turn online payment off.
@@ -295,7 +345,8 @@ const STRIPE_WORKER_URL = "https://sibeimatcha.wteo006.workers.dev";
 // true = customers can also order on WhatsApp and pay later. false = online payment only.
 const ALLOW_PAY_LATER = true;
 
-// Sweetness choices shown at checkout. Use [] to hide.
+// Sweetness choices shown at checkout, separately for each drink. Use [] to hide.
+// To hide them for one drink only (e.g. pure matcha), add  sweetness: false  to that drink.
 const SWEETNESS = ["0%", "25%", "50%", "75%", "100%"];
 
 // Your drinks.
@@ -327,6 +378,7 @@ const byName = Object.fromEntries(DRINKS.map(d => [d.name, d]));
 const SHOW_TEST = new URLSearchParams(location.search).has("test");
 const MENU = DRINKS.filter(d => !d.testOnly || SHOW_TEST);   // drinks customers can see
 const cart = {};                 // drink name -> quantity
+const sweetPick = {};            // drink name -> { main: "50%", extra: [{ n: 1, s: "0%" }] }  (main = all other cups)
 let currentCategory = "All";
 let lastCount = 0;
 let uid = 0;
@@ -533,6 +585,10 @@ $("footer-name").textContent = SHOP_NAME;
 $("eyebrow").textContent = EYEBROW;
 $("tagline").textContent = TAGLINE;
 $("footer").textContent = FOOTER;
+$("foot-tel").textContent = CONTACT_PHONE;
+$("foot-tel").href = "tel:" + CONTACT_PHONE.replace(/[^\d+]/g, "");
+$("foot-mail").textContent = CONTACT_EMAIL;
+$("foot-mail").href = "mailto:" + CONTACT_EMAIL;
 
 const words = SHOP_NAME.trim().split(/\s+/);
 const h1 = $("hero-title");
@@ -561,7 +617,20 @@ addEventListener("scroll", () => $("topbar").classList.toggle("scrolled", scroll
 
 // ---------- Menu ----------
 function setQty(name, qty) {
-  if (qty <= 0) delete cart[name]; else cart[name] = qty;
+  if (qty <= 0) { delete cart[name]; delete sweetPick[name]; }
+  else {
+    cart[name] = qty;
+    // fewer cups now: shrink the "different sweetness" groups so at least 1 cup stays in the main group
+    const st = sweetPick[name];
+    if (st) {
+      let over = st.extra.reduce((a, g) => a + g.n, 0) - (qty - 1);
+      while (over > 0 && st.extra.length) {
+        const g = st.extra[st.extra.length - 1], take = Math.min(over, g.n);
+        g.n -= take; over -= take;
+        if (!g.n) st.extra.pop();
+      }
+    }
+  }
   render();
 }
 
@@ -571,6 +640,33 @@ function cartLines() {
 
 function plusIcon() {
   return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+}
+
+// Quantity control: − [number you can type] +
+// onSet(newQty) is called with the new amount; 0 removes the drink.
+const MAX_QTY = 50;   // the payment helper accepts up to 50 of one drink
+function qtyStepper(d, qty, onSet, small) {
+  const st = el("div", "stepper" + (small ? " sm" : ""));
+  const minus = el("button", "", "−"), plus = el("button", "", "+");
+  minus.type = plus.type = "button";
+  minus.setAttribute("aria-label", qty === 1 ? `Remove ${d.name}` : `One less ${d.name}`);
+  plus.setAttribute("aria-label", `One more ${d.name}`);
+  plus.disabled = qty >= MAX_QTY;
+  const box = document.createElement("input");
+  box.className = "qty"; box.type = "number"; box.inputMode = "numeric"; box.min = 0; box.max = MAX_QTY;
+  box.value = qty;
+  box.setAttribute("aria-label", `Quantity of ${d.name}`);
+  box.onfocus = () => box.select();
+  box.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); box.blur(); } };
+  box.onchange = () => {
+    const n = parseInt(box.value, 10);
+    if (isNaN(n)) { box.value = qty; return; }
+    onSet(Math.max(0, Math.min(MAX_QTY, n)));
+  };
+  minus.onclick = () => onSet(qty - 1);
+  plus.onclick  = () => onSet(Math.min(MAX_QTY, qty + 1));
+  st.append(minus, box, plus);
+  return st;
 }
 
 function drinkCard(d) {
@@ -592,13 +688,7 @@ function drinkCard(d) {
   if (d.soldOut) {
     foot.append(el("span", "soldtxt", "Back soon"));
   } else if (qty > 0) {
-    const st = el("div", "stepper");
-    const minus = el("button", "", "−"); minus.setAttribute("aria-label", `Remove one ${d.name}`);
-    const plus  = el("button", "", "+"); plus.setAttribute("aria-label", `Add one more ${d.name}`);
-    minus.onclick = () => setQty(d.name, qty - 1);
-    plus.onclick  = () => setQty(d.name, qty + 1);
-    st.append(minus, el("span", "", qty), plus);
-    foot.append(st);
+    foot.append(qtyStepper(d, qty, q => setQty(d.name, q)));
   } else {
     const add = el("button", "add");
     add.innerHTML = plusIcon();
@@ -644,40 +734,109 @@ const nav = $("filters");
 });
 
 // ---------- Checkout ----------
-if (SWEETNESS.length) {
+// Sweetness picker for one drink in the checkout list.
+// One row for all cups; "+ Different sweetness for some cups" adds a group with its own cup count.
+function sweetState(name) { return sweetPick[name] || (sweetPick[name] = { main: "", extra: [] }); }
+
+// One sweetness value per cup, e.g. ["50%", "50%", "0%"]
+function cupsOf(name, qty) {
+  const st = sweetPick[name];
+  if (!st) return [];
+  const extraN = st.extra.reduce((a, g) => a + g.n, 0);
+  const cups = Array(Math.max(0, qty - extraN)).fill(st.main);
+  st.extra.forEach(g => { for (let i = 0; i < g.n; i++) cups.push(g.s); });
+  return cups;
+}
+
+function chipRow(headEls, value, group, onPick) {
+  const row = el("div", "opts item-sweet");
+  const head = el("div", "sw-head");
+  head.append(...headEls);
+  row.append(head);
   SWEETNESS.forEach(s => {
     const lab = el("label");
     const r = document.createElement("input");
-    r.type = "radio"; r.name = "sweet"; r.value = s;
+    r.type = "radio"; r.name = group; r.value = s; r.checked = value === s;
+    r.onchange = () => onPick(s);
     lab.append(r, el("span", "", s));
-    $("sweet").appendChild(lab);
+    row.append(lab);
   });
-} else {
-  $("sweet-wrap").remove();
+  return row;
+}
+
+function sweetPicker(d, qty, idx) {
+  const wrap = el("div", "sweet-wrap");
+  const cupsText = n => `${n} ${n === 1 ? "cup" : "cups"}`;
+  const btn = (cls, text, label, onClick) => {
+    const b = el("button", cls, text);
+    b.type = "button"; b.setAttribute("aria-label", label); b.onclick = onClick;
+    return b;
+  };
+  const draw = () => {
+    const st = sweetState(d.name);
+    const mainN = qty - st.extra.reduce((a, g) => a + g.n, 0);
+    wrap.innerHTML = "";
+    const mainLabel = qty === 1 ? "Sweetness" : st.extra.length ? cupsText(mainN) : `All ${qty} cups`;
+    wrap.append(chipRow([el("small", "", mainLabel)], st.main, `sweet-${idx}-m`, s => { st.main = s; }));
+    st.extra.forEach((g, gi) => {
+      const minus = btn("mini-btn", "−", "One cup fewer", () => { g.n--; draw(); });
+      const plus  = btn("mini-btn", "+", "One cup more", () => { g.n++; draw(); });
+      const del   = btn("mini-btn del", "✕", "Remove this group", () => { st.extra.splice(gi, 1); draw(); });
+      minus.disabled = g.n <= 1;
+      plus.disabled = mainN <= 1;
+      wrap.append(chipRow([minus, el("strong", "", cupsText(g.n)), plus, del], g.s, `sweet-${idx}-x${gi}`, s => { g.s = s; }));
+    });
+    if (qty > 1 && mainN > 1) {
+      wrap.append(btn("add-sweet", "+ Different sweetness for some cups", "Add a different sweetness for some cups",
+        () => { st.extra.push({ n: 1, s: "" }); draw(); }));
+    }
+  };
+  draw();
+  return wrap;
+}
+
+// Short summary of the sweetness for one drink line:
+//   all cups the same -> "50%"    mixed -> "1× 50%, 1× 0%"    nothing chosen -> ""
+function sweetSummary(cups, qty) {
+  const vals = Array.from({ length: qty }, (_, i) => (cups && cups[i]) || "");
+  if (!vals.some(Boolean)) return "";
+  const counts = new Map();
+  vals.forEach(v => counts.set(v || "no pref", (counts.get(v || "no pref") || 0) + 1));
+  if (counts.size === 1) return vals[0];
+  return [...counts].map(([v, n]) => `${n}× ${v}`).join(", ");
 }
 
 const dlg = $("dlg");
-$("checkout").onclick = () => {
+// Fills the checkout list; called again whenever a quantity changes in the checkout
+function fillCheckout() {
   const items = $("items");
   items.innerHTML = "";
   let total = 0;
-  cartLines().forEach(l => {
+  cartLines().forEach((l, idx) => {
     total += l.sub;
     const li = el("li");
+    const line = el("div", "line");
     const mini = el("span", "mini");
     mini.style.background = "var(--m100)";
     mini.style.background = studioBg(l.d);
     mini.innerHTML = drinkArt(l.d);
     addPhoto(mini, l.d);
     const nm = el("span", "nm", l.d.name);
-    nm.append(el("small", "", `${l.qty} × ${money(l.d.price)}`));
-    li.append(mini, nm, el("span", "amt", money(l.sub)));
+    const qtyRow = el("div");
+    qtyRow.append(qtyStepper(l.d, l.qty, q => {
+      setQty(l.d.name, q);
+      if (cartLines().length) fillCheckout(); else dlg.close();
+    }, true), el("span", "each", `× ${money(l.d.price)}`));
+    nm.append(qtyRow);
+    line.append(mini, nm, el("span", "amt", money(l.sub)));
+    li.append(line);
+    if (SWEETNESS.length && l.d.sweetness !== false) li.append(sweetPicker(l.d, l.qty, idx));
     items.appendChild(li);
   });
   $("total").textContent = money(total);
   if ($("pay-total")) $("pay-total").textContent = "· " + money(total);
-  dlg.showModal();
-};
+}
+$("checkout").onclick = () => { fillCheckout(); dlg.showModal(); };
 $("close").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 
@@ -701,13 +860,18 @@ function newRef() {
 }
 
 function collectOrder() {
-  const sweet = document.querySelector('input[name="sweet"]:checked');
+  const items = cartLines().map(l => {
+    const cups = cupsOf(l.d.name, l.qty);
+    const sweet = sweetPick[l.d.name] ? JSON.parse(JSON.stringify(sweetPick[l.d.name])) : null;
+    return { name: l.d.name, qty: l.qty, sweet, sweetness: sweetSummary(cups, l.qty) };
+  });
   return {
     ref: newRef(),
-    items: cartLines().map(l => ({ name: l.d.name, qty: l.qty })),
+    items,
     name: $("cname").value.trim(),
     phone: $("cphone").value.trim(),
-    sweetness: sweet ? sweet.value : "",
+    // summary for the Stripe dashboard, e.g. "Classic Matcha Latte: 1× 50%, 1× 0%; Usucha: 0%"
+    sweetness: items.filter(i => i.sweetness).map(i => `${i.name}: ${i.sweetness}`).join("; "),
     time: $("ctime").value.trim(),
     notes: $("cnotes").value.trim(),
   };
@@ -719,12 +883,15 @@ function orderTotal(o) { return o.items.reduce((s, i) => s + (byName[i.name] ? b
 function whatsappMessage(o, paidTotal) {
   if (!o.items.length) return `Hi ${SHOP_NAME}! I've paid online for order ${o.ref} (${money(paidTotal || 0)}).`;
   let msg = `Hi ${SHOP_NAME}! I'd like to order (ref ${o.ref}):\n`;
-  o.items.forEach(i => { const d = byName[i.name]; msg += `• ${i.qty} x ${i.name}${d ? ` (${money(d.price * i.qty)})` : ""}\n`; });
+  o.items.forEach(i => {
+    const d = byName[i.name];
+    const sw = i.sweetness ? " – " + i.sweetness.split(", ").map(x => x + " sweet").join(", ").replace(/no pref sweet/g, "no preference") : "";
+    msg += `• ${i.qty} x ${i.name}${d ? ` (${money(d.price * i.qty)})` : ""}${sw}\n`;
+  });
   msg += `Total: ${money(paidTotal != null ? paidTotal : orderTotal(o))}\n`;
   msg += paidTotal != null ? "✅ PAID online (Stripe)\n\n" : "\n";
   if (o.name)      msg += `Name: ${o.name}\n`;
   if (o.phone)     msg += `Mobile: ${o.phone}\n`;
-  if (o.sweetness) msg += `Sweetness: ${o.sweetness}\n`;
   if (o.time)      msg += `Pickup/delivery: ${o.time}\n`;
   if (o.notes)     msg += `Notes: ${o.notes}\n`;
   return msg;
@@ -737,6 +904,7 @@ function openWhatsApp(o, paidTotal) {
 
 function clearCart() {
   Object.keys(cart).forEach(k => delete cart[k]);
+  Object.keys(sweetPick).forEach(k => delete sweetPick[k]);
   render();
 }
 
@@ -851,7 +1019,9 @@ async function handlePaymentReturn() {
 
   if (cancelled) {
     if (o) {
-      o.items.forEach(i => { if (byName[i.name] && !byName[i.name].soldOut) cart[i.name] = i.qty; });
+      o.items.forEach(i => {
+        if (byName[i.name] && !byName[i.name].soldOut) { cart[i.name] = i.qty; if (i.sweet && Array.isArray(i.sweet.extra)) sweetPick[i.name] = i.sweet; }
+      });
       render();
       $("cname").value = o.name || ""; $("cphone").value = o.phone || "";
       $("ctime").value = o.time || ""; $("cnotes").value = o.notes || "";

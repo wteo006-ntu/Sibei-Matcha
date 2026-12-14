@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact us · Sibei Matcha</title>
+<link rel="icon" type="image/svg+xml" href="logo/sibei-matcha-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png">
+<link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<meta name="description" content="Get in touch with Sibei Matcha on WhatsApp, by phone or by email.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Contact us · Sibei Matcha">
+<meta property="og:description" content="Get in touch with Sibei Matcha on WhatsApp, by phone or by email.">
+<meta property="og:url" content="https://wteo006-ntu.github.io/Sibei-Matcha/contact.html">
+<meta property="og:image" content="https://wteo006-ntu.github.io/Sibei-Matcha/logo/share-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f5ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:#f7f5ec; --card:#fffefa; --ink:#1f2a17; --muted:#6c7361; --line:#e5e5d4;
+    --m900:#1f2e14; --m700:#3d5a24; --m500:#6f9a3e; --m300:#b9d08a; --m100:#e8efd6;
+    --radius:24px;
+    --shadow:0 1px 2px rgba(31,46,20,.05), 0 10px 28px rgba(31,46,20,.07);
+    --pad:clamp(16px,4vw,40px);
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); -webkit-font-smoothing:antialiased;
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:radial-gradient(1100px 600px at 105% -10%, var(--m100), transparent 60%), var(--paper);
+  }
+  a { color:inherit; }
+  button { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--m500); outline-offset:2px; }
+
+  /* Top bar (same as the menu page) */
+  .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:14px var(--pad); background:rgba(247,245,236,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em; text-decoration:none; }
+  .logo { width:36px; height:36px; display:block; }
+  .foot-logo { display:block; width:60px; height:60px; margin:0 auto 10px; }
+  .links { display:flex; gap:6px; align-items:center; }
+  .links a { text-decoration:none; font-weight:600; font-size:.9rem; padding:9px 16px; border-radius:999px; color:var(--m700); }
+  .links a:hover { background:var(--m100); }
+  .links a.on { background:var(--m100); }
+
+  main { max-width:1000px; margin:0 auto; padding:0 var(--pad); }
+
+  /* Heading */
+  .intro { padding:clamp(36px,7vw,72px) 0 8px; }
+  .eyebrow { display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--m700); background:var(--m100); padding:7px 13px; border-radius:999px; }
+  h1 { font-family:"Fraunces",Georgia,serif; font-weight:700; font-size:clamp(3rem,9vw,5.2rem); line-height:.95;
+    letter-spacing:-.035em; margin:18px 0 14px; color:var(--m900); }
+  h1 em { font-style:italic; font-weight:600; color:var(--m500); }
+  .intro p { font-size:1.08rem; line-height:1.55; color:var(--muted); max-width:46ch; margin:0; }
+
+  /* Ways to reach us */
+  .ways { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:36px; }
+  .way { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:24px; display:flex; flex-direction:column; gap:6px;
+    transition:transform .25s, box-shadow .25s; }
+  .way:hover { transform:translateY(-3px); box-shadow:0 2px 4px rgba(31,46,20,.05), 0 18px 40px rgba(31,46,20,.12); }
+  .icon { width:48px; height:48px; border-radius:16px; background:var(--m100); color:var(--m700); display:grid; place-items:center; margin-bottom:10px; }
+  .way h2 { margin:0; font-size:1.05rem; }
+  .way .value { font-family:"Fraunces",Georgia,serif; font-weight:700; font-size:1.3rem; color:var(--m900); word-break:break-word; }
+  .way .hint { color:var(--muted); font-size:.88rem; margin:0 0 12px; }
+  .way .row { display:flex; gap:8px; margin-top:auto; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; background:var(--m700); color:#fff;
+    font-weight:700; padding:12px 18px; border-radius:999px; cursor:pointer; text-decoration:none; white-space:nowrap; transition:background .15s; }
+  .btn:hover { background:var(--m900); }
+  .btn.ghost { background:#fff; color:var(--m900); border:1.5px solid var(--line); }
+  .btn.ghost:hover { background:var(--m100); }
+  .way .btn { flex:1; }
+
+  /* Message form */
+  .msg { margin-top:28px; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:clamp(20px,4vw,32px); }
+  .msg h2 { font-family:"Fraunces",Georgia,serif; font-size:1.7rem; letter-spacing:-.02em; margin:0 0 4px; color:var(--m900); }
+  .msg > p { margin:0 0 18px; color:var(--muted); }
+  .fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .fields .full { grid-column:1 / -1; }
+  label { display:flex; flex-direction:column; gap:6px; font-size:.82rem; font-weight:700; color:var(--muted); }
+  input, textarea { font:inherit; font-weight:500; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px;
+    background:#fff; color:var(--ink); outline:none; transition:border-color .15s; resize:vertical; }
+  input:focus, textarea:focus { border-color:var(--m500); }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+
+  /* Order call-to-action */
+  .order { margin:28px 0 56px; border-radius:var(--radius); background:var(--m900); color:var(--m100); padding:clamp(24px,5vw,40px);
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  .order h2 { margin:0; font-family:"Fraunces",Georgia,serif; font-size:clamp(1.6rem,4vw,2.2rem); color:#fff; letter-spacing:-.02em; }
+  .order h2 em { font-style:italic; color:var(--m300); font-weight:600; }
+  .order p { margin:6px 0 0; opacity:.8; }
+  .order .btn { background:var(--m300); color:var(--m900); }
+  .order .btn:hover { background:#cddfa5; }
+
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px var(--pad) 40px; border-top:1px solid var(--line); max-width:1000px; margin:0 auto; }
+  footer strong { font-family:"Fraunces",Georgia,serif; font-size:1.2rem; color:var(--m900); display:block; margin-bottom:6px; }
+
+  .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,150%); background:var(--m900); color:#fff; font-weight:600;
+    padding:12px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(31,46,20,.3); transition:transform .3s, opacity .3s; z-index:50;
+    opacity:0; pointer-events:none; }
+  .toast.show { transform:translate(-50%,0); opacity:1; }
+
+  @media (max-width:600px) {
+    .fields { grid-template-columns:1fr; }
+    .actions .btn { flex:1; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition:none !important; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <img class="logo" src="logo/sibei-matcha-mark.svg" alt="" width="36" height="36">
+    <span class="shop-name"></span>
+  </a>
+  <nav class="links">
+    <a href="index.html#menu">Menu</a>
+    <a href="contact.html" class="on" aria-current="page">Contact Us</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <span class="eyebrow">Get in touch</span>
+    <h1>Contact <em>us</em></h1>
+    <p>Questions about your order, a big group order or an event? The quickest way to reach us is WhatsApp. You can also call or email.</p>
+  </section>
+
+  <section class="ways" aria-label="Ways to contact us">
+    <article class="way">
+      <span class="icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      <h2>WhatsApp</h2>
+      <span class="value" data-phone></span>
+      <p class="hint">Chat with us or send your order.</p>
+      <div class="row"><a class="btn" id="wa-link" target="_blank" rel="noopener">Chat with us</a></div>
+    </article>
+
+    <article class="way">
+      <span class="icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      <h2>Call us</h2>
+      <span class="value" data-phone></span>
+      <p class="hint">Tap to call from your phone.</p>
+      <div class="row">
+        <a class="btn" id="tel-link">Call</a>
+        <button class="btn ghost" type="button" data-copy="phone">Copy</button>
+      </div>
+    </article>
+
+    <article class="way">
+      <span class="icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      <h2>Email</h2>
+      <span class="value" data-email></span>
+      <p class="hint">For bigger orders, events and anything else.</p>
+      <div class="row">
+        <a class="btn" id="mail-link">Send email</a>
+        <button class="btn ghost" type="button" data-copy="email">Copy</button>
+      </div>
+    </article>
+  </section>
+
+  <section class="msg" aria-labelledby="msg-title">
+    <h2 id="msg-title">Send us a message</h2>
+    <p>Write your message here, then choose how to send it.</p>
+    <form id="msgform">
+      <div class="fields">
+        <label>Your name<input id="m-name" required autocomplete="name" placeholder="e.g. Alex"></label>
+        <label>Mobile number (optional)<input id="m-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="e.g. 9123 4567"></label>
+        <label class="full">Message<textarea id="m-text" rows="4" required placeholder="e.g. Can I order 20 matcha lattes for an office event next Friday?"></textarea></label>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit" id="send-wa">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          Send on WhatsApp
+        </button>
+        <button class="btn ghost" type="submit" id="send-mail">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          Send by email
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="order">
+    <div>
+      <h2>Ready to <em>order?</em></h2>
+      <p>Pick your drinks and pay online or on WhatsApp.</p>
+    </div>
+    <a class="btn" href="index.html#menu">See the menu →</a>
+  </section>
+</main>
+
+<footer>
+  <img class="foot-logo" src="logo/sibei-matcha-mark.svg" alt="" width="60" height="60">
+  <strong class="shop-name"></strong>
+  <span>© <span id="year"></span> · <a href="index.html">Menu</a> · <a href="contact.html">Contact Us</a></span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ===================== EDIT THIS SECTION =====================
+const SHOP_NAME     = "Sibei Matcha";
+const PHONE_DISPLAY = "+65 8127 0360";        // how the number is shown
+const PHONE_DIGITS  = "6581270360";           // country code + number, digits only (for WhatsApp and calling)
+const EMAIL         = "wteo006@gmail.com";
+// =============================================================
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll(".shop-name").forEach(n => n.textContent = SHOP_NAME);
+document.querySelectorAll("[data-phone]").forEach(n => n.textContent = PHONE_DISPLAY);
+document.querySelectorAll("[data-email]").forEach(n => n.textContent = EMAIL);
+document.title = "Contact us · " + SHOP_NAME;
+$("year").textContent = new Date().getFullYear();
+
+$("wa-link").href   = `https://wa.me/${PHONE_DIGITS}`;
+$("tel-link").href  = `tel:+${PHONE_DIGITS}`;
+$("mail-link").href = `mailto:${EMAIL}?subject=${encodeURIComponent("Hello " + SHOP_NAME)}`;
+
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+// Copy buttons
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  const text = b.dataset.copy === "phone" ? PHONE_DISPLAY : EMAIL;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {           // older browsers
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  toast("Copied: " + text);
+});
+
+// Message form: opens WhatsApp or the email app with the message typed out
+$("msgform").onsubmit = e => {
+  e.preventDefault();
+  const name = $("m-name").value.trim(), phone = $("m-phone").value.trim(), text = $("m-text").value.trim();
+  const sign = `\n\n${name}${phone ? " (" + phone + ")" : ""}`;
+  const viaEmail = e.submitter && e.submitter.id === "send-mail";
+  if (viaEmail) {
+    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Message from " + name)}&body=${encodeURIComponent(text + sign)}`;
+  } else {
+    window.open(`https://wa.me/${PHONE_DIGITS}?text=${encodeURIComponent(`Hi ${SHOP_NAME}! ${text}${sign}`)}`, "_blank", "noopener");
+  }
+};
+</script>
+</body>
+</html>
