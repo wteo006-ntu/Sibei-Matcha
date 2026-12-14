@@ -2,118 +2,296 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Our Drinks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sibei Matcha</title>
+<meta name="theme-color" content="#f7f5ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#faf7f2; --card:#fff; --ink:#2b2420; --muted:#8a7f76; --accent:#b5651d; --line:#eee5da; --wa:#1fa855; }
+  :root {
+    --paper:#f7f5ec; --card:#fffefa; --ink:#1f2a17; --muted:#6c7361; --line:#e5e5d4;
+    --m900:#1f2e14; --m700:#3d5a24; --m500:#6f9a3e; --m300:#b9d08a; --m100:#e8efd6;
+    --radius:24px;
+    --shadow:0 1px 2px rgba(31,46,20,.05), 0 10px 28px rgba(31,46,20,.07);
+    --pad:clamp(16px,4vw,40px);
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  header { text-align:center; padding:48px 16px 24px; }
-  header h1 { margin:0; font-size:2.2rem; }
-  header p { margin:8px 0 0; color:var(--muted); }
-  nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:0 16px 24px; }
-  nav button { border:1px solid var(--line); background:var(--card); color:var(--ink); padding:8px 16px; border-radius:999px; cursor:pointer; font:inherit; }
-  nav button.active { background:var(--ink); color:#fff; border-color:var(--ink); }
-  main { max-width:1000px; margin:0 auto; padding:0 16px 48px; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
-  .pic { height:170px; display:flex; align-items:center; justify-content:center; font-size:64px; background:#f3ece3; }
-  .pic img { width:100%; height:100%; object-fit:cover; }
-  .body { padding:14px 16px 16px; display:flex; flex-direction:column; gap:6px; flex:1; }
-  .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
-  .name { font-weight:600; font-size:1.05rem; margin:0; }
-  .price { color:var(--accent); font-weight:600; white-space:nowrap; }
-  .desc { color:var(--muted); font-size:.9rem; margin:0; flex:1; }
-  .add { margin-top:8px; border:0; background:var(--accent); color:#fff; padding:10px; border-radius:10px; font:inherit; font-weight:600; cursor:pointer; }
-  .add:hover { filter:brightness(1.08); }
-  .stepper { margin-top:8px; display:flex; align-items:center; justify-content:space-between; border:2px solid var(--accent); border-radius:10px; }
-  .stepper button { border:0; background:none; color:var(--accent); font-size:1.3rem; font-weight:700; width:44px; height:38px; cursor:pointer; }
-  .stepper span { font-weight:600; }
-  .soldout { opacity:.55; }
-  .soldout .add { background:#bbb; cursor:not-allowed; filter:none; }
-  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 16px 110px; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; color:var(--ink); -webkit-font-smoothing:antialiased;
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:radial-gradient(1100px 600px at 105% -10%, var(--m100), transparent 60%), var(--paper);
+  }
+  button { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--m500); outline-offset:2px; }
 
-  #cartbar { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); width:min(560px, calc(100% - 32px));
-    background:var(--ink); color:#fff; border-radius:14px; padding:12px 12px 12px 18px; display:none;
-    align-items:center; justify-content:space-between; gap:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); }
-  #cartbar.show { display:flex; }
-  #cartbar button, .send { border:0; background:var(--wa); color:#fff; padding:10px 16px; border-radius:10px; font:inherit; font-weight:600; cursor:pointer; }
+  /* ---------- Top bar ---------- */
+  .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:14px var(--pad); background:rgba(247,245,236,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid transparent; transition:border-color .2s; }
+  .topbar.scrolled { border-color:var(--line); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em; text-decoration:none; color:var(--ink); }
+  .logo { width:34px; height:34px; border-radius:50%; background:var(--m700); display:grid; place-items:center; }
+  .topbar .cta { text-decoration:none; font-weight:600; font-size:.9rem; color:var(--m700); padding:9px 16px; border-radius:999px; background:var(--m100); }
 
-  dialog { border:0; border-radius:16px; padding:0; width:min(440px, calc(100% - 32px)); }
-  dialog::backdrop { background:rgba(0,0,0,.4); }
-  .sheet { padding:20px; display:flex; flex-direction:column; gap:12px; }
-  .sheet h2 { margin:0; font-size:1.3rem; }
-  .items { margin:0; padding:0; list-style:none; border-bottom:1px solid var(--line); }
-  .items li { display:flex; justify-content:space-between; padding:6px 0; }
-  .total { display:flex; justify-content:space-between; font-weight:700; }
-  label { display:flex; flex-direction:column; gap:4px; font-size:.9rem; color:var(--muted); }
-  input, textarea { font:inherit; padding:10px; border:1px solid var(--line); border-radius:10px; color:var(--ink); }
-  .actions { display:flex; gap:8px; justify-content:flex-end; }
-  .cancel { border:1px solid var(--line); background:#fff; color:var(--ink); padding:10px 16px; border-radius:10px; font:inherit; cursor:pointer; }
+  /* ---------- Hero ---------- */
+  .hero { max-width:1100px; margin:0 auto; padding:clamp(28px,6vw,64px) var(--pad) 8px;
+    display:grid; grid-template-columns:1.15fr .85fr; gap:32px; align-items:center; }
+  .eyebrow { display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--m700); background:var(--m100); padding:7px 13px; border-radius:999px; }
+  .hero h1 { font-family:"Fraunces",Georgia,serif; font-weight:700; font-size:clamp(3.4rem,10vw,6.5rem);
+    line-height:.92; letter-spacing:-.035em; margin:20px 0 18px; color:var(--m900); }
+  .hero h1 em { font-style:italic; font-weight:600; color:var(--m500); }
+  .hero p { font-size:1.08rem; line-height:1.55; color:var(--muted); max-width:34ch; margin:0 0 26px; }
+  .go { display:inline-flex; align-items:center; gap:10px; background:var(--m900); color:#fff; text-decoration:none;
+    font-weight:600; padding:15px 24px; border-radius:999px; transition:transform .15s, background .15s; }
+  .go:hover { background:var(--m700); transform:translateY(-1px); }
+  .how { list-style:none; padding:0; margin:28px 0 0; display:flex; gap:18px; flex-wrap:wrap; color:var(--muted); font-size:.88rem; font-weight:500; }
+  .how li { display:flex; align-items:center; gap:8px; }
+  .how b { width:24px; height:24px; border-radius:50%; background:var(--m100); color:var(--m700); display:grid; place-items:center; font-size:.75rem; }
+
+  .hero-art { position:relative; aspect-ratio:1; display:grid; place-items:center; }
+  .hero-art .blob { position:absolute; inset:7%; border-radius:50%;
+    background:var(--m100); box-shadow:0 0 0 12px var(--m100), 0 0 0 14px var(--m300), 0 30px 60px rgba(31,46,20,.18); }
+  .hero-art svg { position:relative; width:48%; filter:drop-shadow(0 24px 30px rgba(31,46,20,.28)); animation:float 6s ease-in-out infinite; }
+  .hero-art .photo { position:absolute; inset:7%; width:86%; height:86%; border-radius:50%; object-fit:cover;
+    box-shadow:0 24px 50px rgba(31,46,20,.25); }
+  .hero-art.has-photo svg { display:none; }
+  .dot { position:absolute; border-radius:50%; z-index:1; }
+  .d1 { width:22px; height:22px; top:12%; right:12%; background:var(--m900); }
+  .d2 { width:12px; height:12px; bottom:16%; left:10%; background:var(--m700); }
+  @keyframes float { 50% { transform:translateY(-12px) rotate(-2deg); } }
+
+  /* ---------- Marquee band ---------- */
+  .band { background:var(--m900); color:var(--m100); overflow:hidden; white-space:nowrap; padding:16px 0; margin-top:48px; }
+  .band div { display:inline-block; animation:marquee 40s linear infinite;
+    font-family:"Fraunces",Georgia,serif; font-style:italic; font-size:1.35rem; }
+  .band span { color:var(--m300); margin:0 18px; font-style:normal; }
+  @keyframes marquee { to { transform:translateX(-50%); } }
+
+  /* ---------- Menu ---------- */
+  #menu { scroll-margin-top:72px; }
+  .menu-head { max-width:1100px; margin:56px auto 0; padding:0 var(--pad); display:flex; align-items:flex-end;
+    justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .menu-head h2 { font-family:"Fraunces",Georgia,serif; font-size:clamp(2rem,5vw,2.6rem); margin:0; letter-spacing:-.025em; color:var(--m900); }
+  .chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; max-width:100%; padding:2px; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { border:1px solid var(--line); background:var(--card); padding:9px 18px; border-radius:999px; cursor:pointer;
+    font-weight:600; font-size:.9rem; white-space:nowrap; transition:all .15s; }
+  .chip:hover { border-color:var(--m300); }
+  .chip.active { background:var(--m900); border-color:var(--m900); color:#fff; }
+
+  .grid { max-width:1100px; margin:24px auto 0; padding:0 var(--pad) 48px;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px; }
+  .card { position:relative; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    overflow:hidden; display:flex; flex-direction:column; transition:transform .25s, box-shadow .25s; }
+  .card:hover { transform:translateY(-4px); box-shadow:0 2px 4px rgba(31,46,20,.05), 0 18px 40px rgba(31,46,20,.12); }
+  .art { position:relative; height:220px; display:grid; place-items:end center; padding-bottom:6px; overflow:hidden; }
+  .art svg { position:relative; height:calc(100% - 22px); transition:transform .4s; transform-origin:50% 100%; }
+  .art svg.bowl { height:auto; width:172px; margin-bottom:4px; }
+  .card:hover .art svg { transform:scale(1.04); }
+  .art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .5s, opacity .3s; }
+  .card:hover .art img { transform:scale(1.05); }
+  .card.soldout .art img { filter:grayscale(1); opacity:.5; }
+  img.photo { opacity:0; }
+  img.photo.loaded { opacity:1; }
+  .tag { position:absolute; top:14px; left:14px; z-index:1; background:var(--m900); color:#fff; font-size:.7rem; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; padding:6px 11px; border-radius:999px; }
+  .tag.sold { background:#8b8f84; }
+  .info { padding:18px 20px 20px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .info h3 { margin:0; font-size:1.1rem; font-weight:700; letter-spacing:-.01em; }
+  .info p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.45; flex:1; }
+  .foot { display:flex; align-items:center; justify-content:space-between; margin-top:12px; min-height:44px; }
+  .price { font-family:"Fraunces",Georgia,serif; font-weight:700; font-size:1.3rem; color:var(--m700); }
+  .add { width:44px; height:44px; border-radius:50%; border:0; background:var(--m700); color:#fff; cursor:pointer;
+    display:grid; place-items:center; transition:transform .15s, background .15s; }
+  .add:hover { background:var(--m900); transform:scale(1.08); }
+  .stepper { display:flex; align-items:center; gap:2px; background:var(--m100); border-radius:999px; padding:4px; }
+  .stepper button { width:36px; height:36px; border-radius:50%; border:0; background:#fff; color:var(--m700);
+    font-size:1.2rem; font-weight:700; cursor:pointer; display:grid; place-items:center; }
+  .stepper span { min-width:28px; text-align:center; font-weight:700; color:var(--m900); }
+  .card.soldout .art > svg { filter:grayscale(1); opacity:.5; }
+  .soldtxt { font-size:.85rem; font-weight:600; color:var(--muted); }
+
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px var(--pad) 130px; border-top:1px solid var(--line); max-width:1100px; margin:0 auto; }
+  footer strong { font-family:"Fraunces",Georgia,serif; font-size:1.2rem; color:var(--m900); display:block; margin-bottom:6px; }
+
+  /* ---------- Cart bar ---------- */
+  .cartbar { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30;
+    transform:translate(-50%,160%); width:min(520px, calc(100% - 24px));
+    background:var(--m900); color:#fff; border-radius:999px; padding:8px 8px 8px 10px;
+    display:flex; align-items:center; gap:12px; box-shadow:0 14px 34px rgba(31,46,20,.35);
+    transition:transform .4s cubic-bezier(.2,.9,.3,1.15); }
+  .cartbar.show { transform:translate(-50%,0); }
+  .count { width:42px; height:42px; border-radius:50%; background:var(--m300); color:var(--m900); display:grid; place-items:center; font-weight:700; flex:none; }
+  .count.bump { animation:bump .3s; }
+  @keyframes bump { 50% { transform:scale(1.2); } }
+  .sum { flex:1; line-height:1.25; font-weight:700; }
+  .sum small { display:block; opacity:.7; font-size:.78rem; font-weight:500; }
+  .cartbar button { border:0; background:#fff; color:var(--m900); font-weight:700; padding:13px 22px; border-radius:999px; cursor:pointer; }
+
+  /* ---------- Checkout sheet ---------- */
+  dialog { border:0; padding:0; background:var(--card); color:var(--ink); width:100%; max-width:480px;
+    max-height:92vh; border-radius:28px 28px 0 0; margin:auto auto 0; }
+  dialog[open] { animation:up .3s ease-out; }
+  @keyframes up { from { transform:translateY(40px); opacity:0; } }
+  dialog::backdrop { background:rgba(31,46,20,.45); backdrop-filter:blur(3px); }
+  @media (min-width:640px) { dialog { margin:auto; border-radius:28px; } }
+  .sheet { padding:24px; display:flex; flex-direction:column; gap:16px; }
+  .sheet-head { display:flex; justify-content:space-between; align-items:center; }
+  .sheet h2 { font-family:"Fraunces",Georgia,serif; margin:0; font-size:1.7rem; letter-spacing:-.02em; color:var(--m900); }
+  .sheet h2:focus { outline:none; }
+  .x { border:0; background:var(--m100); width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:1rem; color:var(--m900); }
+  .items { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+  .items li { display:flex; align-items:center; gap:12px; }
+  .mini { position:relative; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; flex:none; overflow:hidden; }
+  .mini img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .mini svg { height:40px; margin-top:4px; }
+  .mini svg.bowl { width:42px; height:auto; margin-top:6px; }
+  .items .nm { flex:1; font-weight:600; }
+  .items .nm small { display:block; color:var(--muted); font-weight:500; }
+  .items .amt { font-weight:700; }
+  .total { display:flex; justify-content:space-between; padding-top:14px; border-top:1px dashed var(--line); font-weight:700; font-size:1.1rem; }
+  .sheet label, legend { display:flex; flex-direction:column; gap:6px; font-size:.82rem; font-weight:700; color:var(--muted); }
+  input, textarea { font:inherit; font-weight:500; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px;
+    background:#fff; color:var(--ink); outline:none; transition:border-color .15s; resize:vertical; }
+  input:focus, textarea:focus { border-color:var(--m500); }
+  fieldset { border:0; padding:0; margin:0; }
+  legend { padding:0; margin-bottom:8px; }
+  .opts { display:flex; gap:6px; flex-wrap:wrap; }
+  .opts label { display:inline-flex; }
+  .opts input { position:absolute; opacity:0; pointer-events:none; }
+  .opts span { padding:8px 14px; border-radius:999px; border:1.5px solid var(--line); font-weight:600; color:var(--ink); cursor:pointer; font-size:.85rem; }
+  .opts input:checked + span { background:var(--m700); border-color:var(--m700); color:#fff; }
+  .opts input:focus-visible + span { outline:2px solid var(--m500); outline-offset:2px; }
+  .send { display:flex; align-items:center; justify-content:center; gap:10px; border:0; background:var(--m700); color:#fff;
+    font-weight:700; font-size:1rem; padding:16px; border-radius:999px; cursor:pointer; transition:background .15s; }
+  .send:hover { background:var(--m900); }
+  .note { text-align:center; font-size:.8rem; color:var(--muted); margin:-6px 0 0; }
+
+  @media (max-width:760px) {
+    .hero { grid-template-columns:1fr; }
+    .hero-art { display:none; }
+    .band { margin-top:36px; }
+    .menu-head { margin-top:40px; }
+    .art { height:200px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+    html { scroll-behavior:auto; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1 id="shop-name"></h1>
-  <p id="tagline"></p>
-</header>
-<nav id="filters"></nav>
-<main id="menu"></main>
-<footer id="footer"></footer>
 
-<div id="cartbar">
-  <span id="cartsummary"></span>
-  <button id="checkout">Checkout</button>
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top">
+    <span class="logo"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 19C5 11 11 5 19 5c0 8-6 14-14 14z" fill="#b9d08a"/><path d="M5 19l8-8" stroke="#1f2e14" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+    <span id="brand-name"></span>
+  </a>
+  <a class="cta" href="#menu">Menu</a>
+</header>
+
+<section class="hero" id="top">
+  <div>
+    <span class="eyebrow" id="eyebrow"></span>
+    <h1 id="hero-title"></h1>
+    <p id="tagline"></p>
+    <a class="go" href="#menu">See the menu <span aria-hidden="true">↓</span></a>
+    <ol class="how">
+      <li><b>1</b>Add your drinks</li>
+      <li><b>2</b>Checkout</li>
+      <li><b>3</b>Send on WhatsApp</li>
+    </ol>
+  </div>
+  <div class="hero-art" id="hero-art" aria-hidden="true">
+    <div class="blob"></div><span class="dot d1"></span><span class="dot d2"></span>
+  </div>
+</section>
+
+<div class="band" id="band" aria-hidden="true"><div id="band-text"></div></div>
+
+<section id="menu">
+  <div class="menu-head">
+    <h2>The menu</h2>
+    <div class="chips" id="filters"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<footer>
+  <strong id="footer-name"></strong>
+  <span id="footer"></span>
+</footer>
+
+<div class="cartbar" id="cartbar">
+  <span class="count" id="count">0</span>
+  <span class="sum"><span id="cart-total"></span><small id="cart-label"></small></span>
+  <button id="checkout">Checkout →</button>
 </div>
 
-<dialog id="dlg">
-  <form class="sheet" method="dialog" id="orderform">
-    <h2>Your order</h2>
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form class="sheet" id="orderform">
+    <div class="sheet-head">
+      <h2 id="dlg-title" tabindex="-1" autofocus>Your order</h2>
+      <button type="button" class="x" id="close" aria-label="Close">✕</button>
+    </div>
     <ul class="items" id="items"></ul>
     <div class="total"><span>Total</span><span id="total"></span></div>
-    <label>Your name *<input id="cname" required autocomplete="name"></label>
+    <label>Your name<input id="cname" required autocomplete="name" placeholder="e.g. Alex"></label>
+    <fieldset id="sweet-wrap"><legend>Sweetness</legend><div class="opts" id="sweet"></div></fieldset>
     <label>Pickup / delivery time<input id="ctime" placeholder="e.g. 3pm today"></label>
-    <label>Notes<textarea id="cnotes" rows="2" placeholder="e.g. less sugar, no ice"></textarea></label>
-    <div class="actions">
-      <button type="button" class="cancel" id="cancel">Back</button>
-      <button type="submit" class="send">Send order on WhatsApp</button>
-    </div>
+    <label>Notes<textarea id="cnotes" rows="2" placeholder="e.g. oat milk, less ice"></textarea></label>
+    <button type="submit" class="send">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      Send order on WhatsApp
+    </button>
+    <p class="note">WhatsApp opens with your order typed out. Just press send.</p>
   </form>
 </dialog>
 
 <script>
 // ===================== EDIT THIS SECTION =====================
-const SHOP_NAME = "My Drinks";
-const TAGLINE   = "Freshly made. Add drinks and order on WhatsApp.";
+const SHOP_NAME = "Sibei Matcha";
+const EYEBROW   = "Matcha bar · Order on WhatsApp";
+const TAGLINE   = "Sibei shiok matcha, whisked fresh. Pick your drinks and send your order straight to us on WhatsApp.";
+const BAND      = ["Sibei shiok", "Sibei smooth", "Sibei green", "Sibei good"];   // scrolling words; [] to hide
 const CURRENCY  = "$";
-const FOOTER    = "Orders are confirmed on WhatsApp.";
+const FOOTER    = "We'll confirm your order and payment on WhatsApp.";
 
 // Your WhatsApp Business number: country code + number, digits only (no +, spaces or dashes).
-// Example for Singapore +65 9123 4567 -> "6591234567"
 const WHATSAPP_NUMBER = "6581270360";
 
-// Your drinks. image is optional: put photos in an "images" folder, e.g. "images/latte.jpg".
-// If there is no image, the emoji is shown instead. Set soldOut: true to grey a drink out.
+// Sweetness choices shown at checkout. Use [] to hide.
+const SWEETNESS = ["0%", "25%", "50%", "75%", "100%"];
+
+// Your drinks.
+//   layers : drink colours from TOP to BOTTOM of the glass, e.g. ["#6f9a3e", "#f4f1e4"] = matcha over milk
+//   hot    : true draws a matcha bowl instead of a glass
+//   tag    : small badge, e.g. "Bestseller" or "New" (optional)
+//   image  : the drink's photo, e.g. "images/classic-matcha-latte.jpg". Put the photo file in the
+//            "images" folder with that exact name. Until the photo exists, the drawing is shown instead.
+//   soldOut: true greys the drink out (optional)
 const DRINKS = [
-  { name: "Iced Latte",           category: "Coffee", price: 5.50, desc: "Double espresso, fresh milk, ice",  emoji: "☕", image: "" },
-  { name: "Mocha",                category: "Coffee", price: 6.00, desc: "Espresso, chocolate, steamed milk", emoji: "☕", image: "" },
-  { name: "Brown Sugar Milk Tea", category: "Tea",    price: 5.00, desc: "Black tea, brown sugar, pearls",    emoji: "🧋", image: "" },
-  { name: "Matcha Latte",         category: "Tea",    price: 6.00, desc: "Ceremonial matcha, oat milk",       emoji: "🍵", image: "" },
-  { name: "Lemon Iced Tea",       category: "Tea",    price: 4.00, desc: "Fresh lemon, light sweetness",      emoji: "🍋", image: "" },
-  { name: "Mango Smoothie",       category: "Fruit",  price: 6.50, desc: "Fresh mango, yogurt, honey",        emoji: "🥭", image: "", soldOut: true },
+  { name: "Classic Matcha Latte", category: "Latte",    price: 6.50, desc: "Ceremonial-grade matcha over fresh milk. Our everyday hero.", layers: ["#6f9a3e", "#f4f1e4"], tag: "Bestseller", image: "images/classic-matcha-latte.jpg" },
+  { name: "Strawberry Matcha",    category: "Latte",    price: 7.50, desc: "House strawberry compote, cold milk, matcha poured on top.",   layers: ["#6f9a3e", "#f6efe4", "#e57b8d"], tag: "Fan fave", image: "images/strawberry-matcha.jpg" },
+  { name: "Oat Matcha Latte",     category: "Latte",    price: 7.00, desc: "Creamy oat milk, nutty and smooth.",                          layers: ["#7fa84c", "#efe6d2"], image: "images/oat-matcha-latte.jpg" },
+  { name: "Matcha Cream Cloud",   category: "Specials", price: 7.80, desc: "Iced matcha crowned with salted cream foam.",                  layers: ["#f1e6c8", "#5f8a32"], tag: "New", image: "images/matcha-cream-cloud.jpg" },
+  { name: "Yuzu Matcha Tonic",    category: "Specials", price: 7.50, desc: "Sparkling tonic and yuzu with a bright matcha float.",        layers: ["#7aa646", "#f3e9a8"], image: "images/yuzu-matcha-tonic.jpg" },
+  { name: "Usucha",               category: "Pure",     price: 5.50, desc: "Just matcha and hot water, whisked to a fine foam.",          layers: ["#6f9a3e"], hot: true, image: "images/usucha.jpg" },
+  { name: "Iced Hojicha Latte",   category: "Hojicha",  price: 6.50, desc: "Roasted green tea. Toasty, smooth and low in caffeine.",      layers: ["#9a6236", "#f3ece0"], image: "images/iced-hojicha-latte.jpg" },
 ];
 // =============================================================
 
 
 const $ = id => document.getElementById(id);
-$("shop-name").textContent = SHOP_NAME;
-$("tagline").textContent = TAGLINE;
-$("footer").textContent = FOOTER;
-document.title = SHOP_NAME;
-
-const cart = {};              // drink name -> quantity
-let currentCategory = "All";
-const money = n => CURRENCY + n.toFixed(2);
+const money = n => CURRENCY + Number(n).toFixed(2);
 const byName = Object.fromEntries(DRINKS.map(d => [d.name, d]));
+const cart = {};                 // drink name -> quantity
+let currentCategory = "All";
+let lastCount = 0;
+let uid = 0;
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -122,61 +300,296 @@ function el(tag, cls, text) {
   return e;
 }
 
+// ---------- Drink drawings ----------
+function lum(hex) {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+}
+function layersOf(d) { return d.layers && d.layers.length ? d.layers : ["#6f9a3e"]; }
+function tintOf(d) { const L = layersOf(d); return L.find(c => lum(c) < 0.8) || L[0]; }
+function tintBg(d, pct) { return `color-mix(in srgb, ${tintOf(d)} ${pct}%, #fbfaf3)`; }
+
+// Small helpers for stable "random" details (same drink always looks the same)
+function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) {
+  return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// Lighten (amt > 0) or darken (amt < 0) a hex colour
+function shade(hex, amt) {
+  const n = parseInt(hex.replace("#", ""), 16), t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  const mix = v => Math.round(v + (t - v) * p);
+  return `rgb(${mix(n >> 16 & 255)},${mix(n >> 8 & 255)},${mix(n & 255)})`;
+}
+
+// Studio-style backdrop: soft wall, table edge, light spot behind the drink
+function studioBg(d) {
+  const t = tintOf(d);
+  return `radial-gradient(55% 50% at 50% 40%, rgba(255,255,255,.75), transparent 70%),
+    linear-gradient(to bottom, color-mix(in srgb, ${t} 9%, #f8f5ee) 0%, color-mix(in srgb, ${t} 14%, #eee8db) 63%,
+    color-mix(in srgb, ${t} 20%, #ddd3bf) 69%, color-mix(in srgb, ${t} 12%, #ebe4d4) 100%)`;
+}
+
+// Realistic iced drink in a glass
+function glassSVG(d) {
+  const layers = layersOf(d);
+  const id = "g" + (uid++);
+  const R = rng(hash(d.name));
+  const top = layers[0], tint = tintOf(d);
+
+  // Liquid colour layers (top to bottom) with soft blended edges
+  const Y0 = 30, Y1 = 152, L0 = 40, L1 = 143, n = layers.length, bl = n > 1 ? 7 : 0;
+  const off = y => Math.min(1, Math.max(0, (y - Y0) / (Y1 - Y0))).toFixed(3);
+  const stops = layers.map((c, i) => {
+    const a = L0 + (L1 - L0) * i / n, b = L0 + (L1 - L0) * (i + 1) / n;
+    return `<stop offset="${off(i ? a + bl : Y0)}" stop-color="${c}"/><stop offset="${off(i < n - 1 ? b - bl : Y1)}" stop-color="${c}"/>`;
+  }).join("");
+
+  // Condensation droplets on the outside of the glass
+  let drops = "";
+  for (let i = 0; i < 34; i++) {
+    const y = 48 + R() * 92, half = 34 - (y - 18) * 0.0625;
+    const x = 60 + (R() * 2 - 1) * (half - 3), r = 0.45 + R() * R() * 1.9;
+    drops += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(2)}" ry="${(r * 1.3).toFixed(2)}" fill="rgba(255,255,255,.28)" stroke="rgba(255,255,255,.55)" stroke-width=".3"/>`
+           + `<circle cx="${(x - r * .35).toFixed(1)}" cy="${(y - r * .45).toFixed(1)}" r="${(r * .32).toFixed(2)}" fill="#fff"/>`;
+  }
+
+  // Ice cubes: some poking out at the top, some deeper in the drink
+  const cube = (x, y, s, rot, o) => `<g transform="translate(${x} ${y}) rotate(${rot})" opacity="${o}">
+      <rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="2.6" fill="rgba(255,255,255,.3)" stroke="rgba(255,255,255,.85)" stroke-width=".7"/>
+      <rect x="${-s / 2 + 2.5}" y="${-s / 2 + 2.5}" width="${s - 6}" height="${s - 6}" rx="1.6" fill="rgba(255,255,255,.18)"/>
+      <path d="M${-s / 2 + 2} ${-s / 2 + 1.6}H${s / 2 - 3}" stroke="#fff" stroke-width="1" stroke-linecap="round"/>
+    </g>`;
+  const ice = cube(44, 41, 15, -12 + R() * 8, .95) + cube(63, 39, 14, 18 + R() * 8, .9) + cube(78, 43, 12, -6, .85);
+  const deepIce = cube(50, 62, 14, 24, .55) + cube(70, 70, 13, -18, .45) + cube(56, 84, 11, 8, .35);
+
+  const body = "M26 18L34 146A26 4.5 0 0 0 86 146L94 18Z";
+  const liquid = "M28.9 40A31.1 5.4 0 0 1 91.1 40L84.7 143A24.7 4.3 0 0 1 35.3 143Z";
+  const straw = (dx, w, color) => `<line x1="${75 + dx}" y1="-4" x2="${61 + dx}" y2="128" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+
+  return `<svg viewBox="0 0 120 160" aria-hidden="true">
+    <defs>
+      <clipPath id="${id}b"><path d="${body}"/></clipPath>
+      <clipPath id="${id}l"><path d="${liquid}"/></clipPath>
+      <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>
+      <linearGradient id="${id}h" x1="0" x2="1">
+        <stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".18" stop-color="#000" stop-opacity=".05"/>
+        <stop offset=".3" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".78" stop-color="#000" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".32"/>
+      </linearGradient>
+      <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${shade(top, -.15)}"/><stop offset="1" stop-color="${shade(top, .18)}"/>
+      </linearGradient>
+      <filter id="${id}m" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035 0.12" numOctaves="2" seed="${hash(d.name) % 97}"/>
+        <feDisplacementMap in="SourceGraphic" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>
+      <filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".7"/></filter>
+    </defs>
+
+    <ellipse cx="63" cy="148" rx="36" ry="5.5" fill="rgba(45,38,20,.3)" filter="url(#${id}f)"/>
+    <ellipse cx="80" cy="151" rx="22" ry="3.5" fill="${tint}" opacity=".35" filter="url(#${id}f)"/>
+
+    ${straw(0, 7, "#2a3d1a")}${straw(-1.8, 1.6, "rgba(255,255,255,.35)")}${straw(2.6, 1.2, "rgba(0,0,0,.25)")}
+    <path d="${body}" fill="rgba(255,255,255,.22)"/>
+
+    <g clip-path="url(#${id}l)">
+      <rect x="6" y="${Y0}" width="108" height="${Y1 - Y0}" fill="url(#${id}v)" filter="url(#${id}m)"/>
+      ${deepIce}
+      <g opacity=".16">${straw(3, 7, "#2a3d1a")}</g>
+      <rect x="26" y="${Y0}" width="68" height="${Y1 - Y0}" fill="url(#${id}h)"/>
+    </g>
+
+    <ellipse cx="60" cy="40" rx="31.1" ry="5.4" fill="url(#${id}s)"/>
+    <ellipse cx="54" cy="39.4" rx="17" ry="2.2" fill="rgba(255,255,255,.22)"/>
+    <g clip-path="url(#${id}b)">${ice}</g>
+
+    <g clip-path="url(#${id}b)">
+      <rect x="20" y="40" width="80" height="110" fill="rgba(255,255,255,.07)"/>
+      ${drops}
+      <path d="M32 24L38.5 138" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round" filter="url(#${id}g)"/>
+      <path d="M41 26L45.5 134" stroke="rgba(255,255,255,.3)" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M88.5 24L83 138" stroke="rgba(255,255,255,.45)" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+
+    <ellipse cx="60" cy="144.6" rx="25.4" ry="3.8" fill="rgba(255,255,255,.28)" stroke="rgba(255,255,255,.6)" stroke-width=".7"/>
+    <path d="${body}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1"/>
+    <path d="${body}" fill="none" stroke="rgba(40,48,30,.16)" stroke-width=".6"/>
+    <path d="M26 18A34 6 0 0 1 94 18" fill="none" stroke="rgba(40,48,30,.22)" stroke-width=".8"/>
+    <path d="M26 18A34 6 0 0 0 94 18" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1.3"/>
+  </svg>`;
+}
+
+// Realistic hot matcha in a glazed ceramic bowl (chawan)
+function bowlSVG(d) {
+  const id = "b" + (uid++), c = layersOf(d)[0], seed = hash(d.name) % 97;
+  return `<svg class="bowl" viewBox="0 0 160 124" aria-hidden="true">
+    <defs>
+      <filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+      <filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+      <linearGradient id="${id}body" x1="0" x2="1">
+        <stop offset="0" stop-color="#191c15"/><stop offset=".26" stop-color="#4d5542"/><stop offset=".4" stop-color="#343b2d"/>
+        <stop offset=".8" stop-color="#22261c"/><stop offset="1" stop-color="#121410"/>
+      </linearGradient>
+      <linearGradient id="${id}glaze" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#b8ae8a" stop-opacity=".55"/><stop offset="1" stop-color="#8f8a6a" stop-opacity=".15"/>
+      </linearGradient>
+      <radialGradient id="${id}tea" cx=".42" cy=".38" r=".7">
+        <stop offset="0" stop-color="${shade(c, .32)}"/><stop offset=".6" stop-color="${shade(c, .08)}"/><stop offset="1" stop-color="${shade(c, -.32)}"/>
+      </radialGradient>
+      <filter id="${id}foam" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${seed}"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 .92  2.8 0 0 0 -1.35"/>
+        <feComposite in2="SourceGraphic" operator="in"/>
+      </filter>
+    </defs>
+
+    <ellipse cx="83" cy="114" rx="52" ry="6.5" fill="rgba(45,38,20,.35)" filter="url(#${id}f)"/>
+    <path d="M64 104Q80 111 96 104L95 111Q80 116 65 111Z" fill="#262a20"/>
+    <path d="M20 46Q22 94 60 106Q80 110 100 106Q138 94 140 46Z" fill="url(#${id}body)"/>
+    <path d="M20.5 52Q34 66 46 59Q58 70 72 61Q86 72 98 60Q112 69 124 58Q133 63 139.5 52L140 46H20Z" fill="url(#${id}glaze)"/>
+    <path d="M31 60Q34 86 55 98" stroke="rgba(255,255,255,.28)" stroke-width="5" stroke-linecap="round" fill="none" filter="url(#${id}g)"/>
+    <path d="M118 66Q114 84 102 94" stroke="rgba(255,255,255,.08)" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+    <ellipse cx="80" cy="46" rx="60" ry="14" fill="#6a6b58"/>
+    <path d="M20 46A60 14 0 0 0 140 46" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.1"/>
+    <ellipse cx="80" cy="46.6" rx="56.5" ry="12.6" fill="#1f2219"/>
+    <ellipse cx="80" cy="48" rx="54.5" ry="11.2" fill="url(#${id}tea)"/>
+    <ellipse cx="80" cy="48" rx="54.5" ry="11.2" fill="#fff" opacity=".55" filter="url(#${id}foam)"/>
+    <ellipse cx="68" cy="45" rx="22" ry="3.6" fill="rgba(255,255,255,.3)" filter="url(#${id}g)"/>
+
+    <g filter="url(#${id}s)" opacity=".75" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M66 36c-8-9 8-13 0-25"/><path d="M88 34c-8-9 8-13 0-25"/>
+    </g>
+  </svg>`;
+}
+
+function drinkArt(d) { return d.hot ? bowlSVG(d) : glassSVG(d); }
+
+// Adds the drink's photo on top of its drawing. The photo fades in once loaded;
+// if the file is missing, it is removed and the drawing stays.
+function addPhoto(box, d, onLoad) {
+  if (!d.image) return;
+  const img = document.createElement("img");
+  img.className = "photo"; img.alt = d.name; img.loading = "lazy";
+  img.onload = () => { img.classList.add("loaded"); if (onLoad) onLoad(); };
+  img.onerror = () => img.remove();
+  img.src = d.image;
+  box.appendChild(img);
+}
+
+// ---------- Page text ----------
+document.title = SHOP_NAME;
+$("brand-name").textContent = SHOP_NAME;
+$("footer-name").textContent = SHOP_NAME;
+$("eyebrow").textContent = EYEBROW;
+$("tagline").textContent = TAGLINE;
+$("footer").textContent = FOOTER;
+
+const words = SHOP_NAME.trim().split(/\s+/);
+const h1 = $("hero-title");
+if (words.length > 1) {
+  h1.append(words.slice(0, -1).join(" "), document.createElement("br"), el("em", "", words[words.length - 1]));
+} else {
+  h1.textContent = SHOP_NAME;
+}
+
+const heroDrink = DRINKS.find(d => !d.hot && !d.soldOut) || DRINKS[0];
+if (heroDrink) {
+  const heroArt = $("hero-art");
+  heroArt.querySelector(".blob").style.background = studioBg(heroDrink);
+  heroArt.insertAdjacentHTML("beforeend", drinkArt(heroDrink));
+  addPhoto(heroArt, heroDrink, () => heroArt.classList.add("has-photo"));
+}
+
+if (BAND.length) {
+  const bandText = $("band-text");
+  for (let i = 0; i < 8; i++) BAND.forEach(w => bandText.append(w, el("span", "", "✦")));
+} else {
+  $("band").remove();
+}
+
+addEventListener("scroll", () => $("topbar").classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+// ---------- Menu ----------
 function setQty(name, qty) {
   if (qty <= 0) delete cart[name]; else cart[name] = qty;
   render();
 }
 
 function cartLines() {
-  return Object.entries(cart).map(([name, qty]) => ({ name, qty, sub: byName[name].price * qty }));
+  return Object.entries(cart).map(([name, qty]) => ({ d: byName[name], qty, sub: byName[name].price * qty }));
+}
+
+function plusIcon() {
+  return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+}
+
+function drinkCard(d) {
+  const card = el("article", "card" + (d.soldOut ? " soldout" : ""));
+  const art = el("div", "art");
+  art.style.background = "var(--m100)";
+  art.style.background = studioBg(d);
+  art.insertAdjacentHTML("beforeend", drinkArt(d));
+  addPhoto(art, d);
+  if (d.soldOut) art.appendChild(el("span", "tag sold", "Sold out"));
+  else if (d.tag) art.appendChild(el("span", "tag", d.tag));
+
+  const info = el("div", "info");
+  info.append(el("h3", "", d.name), el("p", "", d.desc || ""));
+  const foot = el("div", "foot");
+  foot.append(el("span", "price", money(d.price)));
+
+  const qty = cart[d.name] || 0;
+  if (d.soldOut) {
+    foot.append(el("span", "soldtxt", "Back soon"));
+  } else if (qty > 0) {
+    const st = el("div", "stepper");
+    const minus = el("button", "", "−"); minus.setAttribute("aria-label", `Remove one ${d.name}`);
+    const plus  = el("button", "", "+"); plus.setAttribute("aria-label", `Add one more ${d.name}`);
+    minus.onclick = () => setQty(d.name, qty - 1);
+    plus.onclick  = () => setQty(d.name, qty + 1);
+    st.append(minus, el("span", "", qty), plus);
+    foot.append(st);
+  } else {
+    const add = el("button", "add");
+    add.innerHTML = plusIcon();
+    add.setAttribute("aria-label", `Add ${d.name}`);
+    add.onclick = () => setQty(d.name, 1);
+    foot.append(add);
+  }
+  info.append(foot);
+  card.append(art, info);
+  return card;
 }
 
 function render() {
-  const menu = $("menu");
-  menu.innerHTML = "";
-  DRINKS.filter(d => currentCategory === "All" || d.category === currentCategory).forEach(d => {
-    const card = el("div", "card" + (d.soldOut ? " soldout" : ""));
-    const pic = el("div", "pic", d.emoji || "🥤");
-    if (d.image) {
-      const img = document.createElement("img");
-      img.src = d.image; img.alt = d.name;
-      img.onload = () => { pic.textContent = ""; pic.appendChild(img); };
-    }
-    const body = el("div", "body");
-    const row = el("div", "row");
-    row.append(el("h3", "name", d.name), el("span", "price", money(d.price)));
-    body.append(row, el("p", "desc", d.desc || ""));
-
-    const qty = cart[d.name] || 0;
-    if (qty > 0) {
-      const st = el("div", "stepper");
-      const minus = el("button", "", "−"); minus.onclick = () => setQty(d.name, qty - 1);
-      const plus  = el("button", "", "+"); plus.onclick  = () => setQty(d.name, qty + 1);
-      st.append(minus, el("span", "", qty + " in order"), plus);
-      body.append(st);
-    } else {
-      const btn = el("button", "add", d.soldOut ? "Sold out" : "Add");
-      btn.disabled = !!d.soldOut;
-      btn.onclick = () => setQty(d.name, 1);
-      body.append(btn);
-    }
-    card.append(pic, body);
-    menu.appendChild(card);
-  });
+  const grid = $("grid");
+  grid.innerHTML = "";
+  DRINKS.filter(d => currentCategory === "All" || d.category === currentCategory)
+        .forEach(d => grid.appendChild(drinkCard(d)));
 
   const lines = cartLines();
   const count = lines.reduce((s, l) => s + l.qty, 0);
   const total = lines.reduce((s, l) => s + l.sub, 0);
   $("cartbar").classList.toggle("show", count > 0);
-  $("cartsummary").textContent = `${count} drink${count === 1 ? "" : "s"} · ${money(total)}`;
+  $("count").textContent = count;
+  $("cart-total").textContent = money(total);
+  $("cart-label").textContent = count === 1 ? "1 drink in your order" : `${count} drinks in your order`;
+  if (count !== lastCount && count > 0) {
+    const c = $("count");
+    c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+  }
+  lastCount = count;
 }
 
-// Category filter buttons
 const nav = $("filters");
 ["All", ...new Set(DRINKS.map(d => d.category))].forEach(c => {
-  const b = el("button", c === "All" ? "active" : "", c);
+  const b = el("button", "chip" + (c === "All" ? " active" : ""), c);
   b.onclick = () => {
-    nav.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+    nav.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
     b.classList.add("active");
     currentCategory = c;
     render();
@@ -184,7 +597,20 @@ const nav = $("filters");
   nav.appendChild(b);
 });
 
-// Checkout
+// ---------- Checkout ----------
+if (SWEETNESS.length) {
+  SWEETNESS.forEach(s => {
+    const lab = el("label");
+    const r = document.createElement("input");
+    r.type = "radio"; r.name = "sweet"; r.value = s;
+    lab.append(r, el("span", "", s));
+    $("sweet").appendChild(lab);
+  });
+} else {
+  $("sweet-wrap").remove();
+}
+
+const dlg = $("dlg");
 $("checkout").onclick = () => {
   const items = $("items");
   items.innerHTML = "";
@@ -192,13 +618,21 @@ $("checkout").onclick = () => {
   cartLines().forEach(l => {
     total += l.sub;
     const li = el("li");
-    li.append(el("span", "", `${l.qty} x ${l.name}`), el("span", "", money(l.sub)));
+    const mini = el("span", "mini");
+    mini.style.background = "var(--m100)";
+    mini.style.background = studioBg(l.d);
+    mini.innerHTML = drinkArt(l.d);
+    addPhoto(mini, l.d);
+    const nm = el("span", "nm", l.d.name);
+    nm.append(el("small", "", `${l.qty} × ${money(l.d.price)}`));
+    li.append(mini, nm, el("span", "amt", money(l.sub)));
     items.appendChild(li);
   });
   $("total").textContent = money(total);
-  $("dlg").showModal();
+  dlg.showModal();
 };
-$("cancel").onclick = () => $("dlg").close();
+$("close").onclick = () => dlg.close();
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 
 $("orderform").onsubmit = e => {
   e.preventDefault();
@@ -208,15 +642,20 @@ $("orderform").onsubmit = e => {
   }
   const lines = cartLines();
   const total = lines.reduce((s, l) => s + l.sub, 0);
-  let msg = "Hi! I'd like to order:\n";
-  lines.forEach(l => { msg += `• ${l.qty} x ${l.name} (${money(l.sub)})\n`; });
+  const sweet = document.querySelector('input[name="sweet"]:checked');
+  const time = $("ctime").value.trim(), notes = $("cnotes").value.trim();
+
+  let msg = `Hi ${SHOP_NAME}! I'd like to order:\n`;
+  lines.forEach(l => { msg += `• ${l.qty} x ${l.d.name} (${money(l.sub)})\n`; });
   msg += `Total: ${money(total)}\n\n`;
   msg += `Name: ${$("cname").value.trim()}\n`;
-  if ($("ctime").value.trim())  msg += `Pickup/delivery: ${$("ctime").value.trim()}\n`;
-  if ($("cnotes").value.trim()) msg += `Notes: ${$("cnotes").value.trim()}\n`;
+  if (sweet) msg += `Sweetness: ${sweet.value}\n`;
+  if (time)  msg += `Pickup/delivery: ${time}\n`;
+  if (notes) msg += `Notes: ${notes}\n`;
 
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-  $("dlg").close();
+  dlg.close();
+  $("orderform").reset();
   Object.keys(cart).forEach(k => delete cart[k]);
   render();
 };
