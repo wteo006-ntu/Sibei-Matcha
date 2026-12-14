@@ -173,6 +173,8 @@
   .send.alt:hover { background:var(--m100); }
   .note { text-align:center; font-size:.8rem; color:var(--muted); margin:-6px 0 0; line-height:1.5; }
   .notice-text { margin:0; color:var(--muted); line-height:1.55; }
+  .callout { background:var(--m100); color:var(--m900); border-radius:16px; padding:14px 16px; line-height:1.5; font-size:.95rem; }
+  .callout b { display:block; margin-bottom:2px; }
 
   @media (max-width:760px) {
     .hero { grid-template-columns:1fr; }
@@ -244,6 +246,7 @@
     <ul class="items" id="items"></ul>
     <div class="total"><span>Total</span><span id="total"></span></div>
     <label>Your name<input id="cname" required autocomplete="name" placeholder="e.g. Alex"></label>
+    <label>Mobile number<input id="cphone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 9123 4567"></label>
     <fieldset id="sweet-wrap"><legend>Sweetness</legend><div class="opts" id="sweet"></div></fieldset>
     <label>Pickup / delivery time<input id="ctime" placeholder="e.g. 3pm today"></label>
     <label>Notes<textarea id="cnotes" rows="2" placeholder="e.g. oat milk, less ice"></textarea></label>
@@ -266,7 +269,9 @@
       <button type="button" class="x" id="notice-close" aria-label="Close">✕</button>
     </div>
     <p class="notice-text" id="notice-text"></p>
+    <div class="callout" id="notice-callout" hidden></div>
     <button type="button" class="send" id="notice-action"></button>
+    <p class="note" id="notice-note" hidden></p>
   </div>
 </dialog>
 
@@ -691,6 +696,7 @@ function collectOrder() {
     ref: newRef(),
     items: cartLines().map(l => ({ name: l.d.name, qty: l.qty })),
     name: $("cname").value.trim(),
+    phone: $("cphone").value.trim(),
     sweetness: sweet ? sweet.value : "",
     time: $("ctime").value.trim(),
     notes: $("cnotes").value.trim(),
@@ -707,6 +713,7 @@ function whatsappMessage(o, paidTotal) {
   msg += `Total: ${money(paidTotal != null ? paidTotal : orderTotal(o))}\n`;
   msg += paidTotal != null ? "✅ PAID online (Stripe)\n\n" : "\n";
   if (o.name)      msg += `Name: ${o.name}\n`;
+  if (o.phone)     msg += `Mobile: ${o.phone}\n`;
   if (o.sweetness) msg += `Sweetness: ${o.sweetness}\n`;
   if (o.time)      msg += `Pickup/delivery: ${o.time}\n`;
   if (o.notes)     msg += `Notes: ${o.notes}\n`;
@@ -723,19 +730,66 @@ function clearCart() {
   render();
 }
 
+// Mobile number: needs at least 8 digits
+$("cphone").addEventListener("input", e => {
+  const digits = e.target.value.replace(/\D/g, "");
+  e.target.setCustomValidity(digits.length >= 8 && digits.length <= 15 ? "" : "Please enter a valid mobile number.");
+});
+
 // Simple message box (payment received / cancelled / problems)
+// opts: callout (highlighted text, first sentence in bold), note (small text under the button),
+//       sticky (true = tapping outside doesn't close it)
 const notice = $("notice");
-function showNotice(title, text, actionLabel, action) {
+function showNotice(title, text, actionLabel, action, opts = {}) {
   $("notice-title").textContent = title;
   $("notice-text").textContent = text;
+  const callout = $("notice-callout");
+  callout.hidden = !opts.callout;
+  callout.innerHTML = "";
+  if (opts.callout) {
+    const cut = opts.callout.search(/[.:!]\s/) + 1 || opts.callout.length;   // bold up to the first ". " / ": "
+    callout.append(el("b", "", opts.callout.slice(0, cut)), opts.callout.slice(cut).trim());
+  }
+  $("notice-note").hidden = !opts.note;
+  $("notice-note").textContent = opts.note || "";
   const btn = $("notice-action");
   btn.hidden = !action;
   btn.textContent = actionLabel || "";
   btn.onclick = action;
+  notice.dataset.sticky = opts.sticky ? "1" : "";
   if (!notice.open) notice.showModal();
 }
 $("notice-close").onclick = () => notice.close();
-notice.addEventListener("click", e => { if (e.target === notice) notice.close(); });
+notice.addEventListener("click", e => { if (e.target === notice && !notice.dataset.sticky) notice.close(); });
+
+// A paid order is remembered (for 24 hours) until the customer taps "Send order on WhatsApp",
+// so the reminder comes back if they close the page too early.
+function readPaidOrder() {
+  try {
+    const po = JSON.parse(localStorage.getItem("paidOrder"));
+    if (po && Date.now() - po.at < 24 * 3600 * 1000) return po;
+  } catch (_) {}
+  localStorage.removeItem("paidOrder");
+  return null;
+}
+
+function showPaidNotice(po, reminder) {
+  showNotice(
+    reminder ? "Your order isn't sent yet" : "Payment received 🎉",
+    `Thank you${po.order.name ? ", " + po.order.name : ""}! Order ${po.order.ref}: ${money(po.paid)} paid.`,
+    "Send order on WhatsApp",
+    () => {
+      openWhatsApp(po.order, po.paid);
+      localStorage.removeItem("paidOrder");
+      $("notice-note").hidden = false;
+      $("notice-note").textContent = "Pressed Send in WhatsApp? You're all set! If WhatsApp didn't open, tap the button again.";
+    },
+    {
+      callout: "One last step: tap the button below to send your order on WhatsApp. We start making your drinks once we receive your message.",
+      note: "WhatsApp opens with your order typed out. Just press Send.",
+      sticky: true,
+    });
+}
 
 async function payWithStripe(o) {
   const btn = $("pay-btn"), label = btn.innerHTML;
@@ -775,7 +829,11 @@ $("orderform").onsubmit = e => {
 async function handlePaymentReturn() {
   const q = new URLSearchParams(location.search);
   const sessionId = q.get("paid"), cancelled = q.has("cancelled");
-  if (!sessionId && !cancelled) return;
+  if (!sessionId && !cancelled) {
+    const po = readPaidOrder();        // paid earlier but never sent on WhatsApp
+    if (po) showPaidNotice(po, true);
+    return;
+  }
   history.replaceState(null, "", location.pathname + location.hash);
 
   let o = null;
@@ -785,7 +843,8 @@ async function handlePaymentReturn() {
     if (o) {
       o.items.forEach(i => { if (byName[i.name] && !byName[i.name].soldOut) cart[i.name] = i.qty; });
       render();
-      $("cname").value = o.name || ""; $("ctime").value = o.time || ""; $("cnotes").value = o.notes || "";
+      $("cname").value = o.name || ""; $("cphone").value = o.phone || "";
+      $("ctime").value = o.time || ""; $("cnotes").value = o.notes || "";
     }
     showNotice("Payment cancelled", "No money was taken. Your drinks are still in your order whenever you're ready.", "Back to checkout", () => { notice.close(); $("checkout").click(); });
     return;
@@ -799,10 +858,9 @@ async function handlePaymentReturn() {
     const order = o && o.ref === s.ref ? o : { ref: s.ref || "", items: [] };
     if (s.paid) {
       localStorage.removeItem("pendingOrder");
-      const paid = (s.total || 0) / 100;
-      showNotice("Payment received 🎉",
-        `Thank you! Order ${order.ref}: ${money(paid)} paid. Last step: send your order to us on WhatsApp so we can start making it.`,
-        "Send order on WhatsApp", () => openWhatsApp(order, paid));
+      const po = { order, paid: (s.total || 0) / 100, at: Date.now() };
+      localStorage.setItem("paidOrder", JSON.stringify(po));
+      showPaidNotice(po, false);
     } else {
       showNotice("Payment not completed",
         `We haven't received the payment for order ${order.ref} yet. If you paid by PayNow it can take a moment. Message us on WhatsApp and we'll check.`,
