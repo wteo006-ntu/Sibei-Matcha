@@ -41,14 +41,20 @@
   /* Top bar (same as the menu page) */
   .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
     padding:14px var(--pad); background:rgba(247,245,236,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-    border-bottom:1px solid var(--line); }
-  .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em; text-decoration:none; }
+    border-bottom:1px solid transparent; transition:border-color .2s; }
+  .topbar.scrolled { border-color:var(--line); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em; text-decoration:none; color:var(--ink); }
   .logo { width:36px; height:36px; display:block; }
   .foot-logo { display:block; width:60px; height:60px; margin:0 auto 10px; }
-  .links { display:flex; gap:6px; align-items:center; }
-  .links a { text-decoration:none; font-weight:600; font-size:.9rem; padding:9px 16px; border-radius:999px; color:var(--m700); }
-  .links a:hover { background:var(--m100); }
-  .links a.on { background:var(--m100); }
+  .top-links { display:flex; gap:6px; align-items:center; }
+  .toplink { text-decoration:none; font-weight:600; font-size:.9rem; color:var(--m700); padding:9px 16px; border-radius:999px; }
+  .toplink:hover, .toplink.on { background:var(--m100); }
+  .toplink.icon-link { display:inline-grid; place-items:center; width:38px; height:38px; padding:0; border-radius:50%; }
+  @media (max-width:420px) { .toplink.icon-link { width:34px; height:34px; } }
+  .tt-top { display:inline-grid; place-items:center; width:38px; height:38px; margin-left:2px; border-radius:50%;
+    background:var(--m900); color:#fff; transition:background .15s, transform .15s; }
+  .tt-top:hover { background:var(--m700); transform:translateY(-1px); }
+  @media (max-width:420px) { .toplink { padding:9px 10px; } .tt-top { width:34px; height:34px; } .brand { gap:8px; } }
 
   main { max-width:1000px; margin:0 auto; padding:0 var(--pad); }
 
@@ -62,7 +68,7 @@
   .intro p { font-size:1.08rem; line-height:1.55; color:var(--muted); max-width:46ch; margin:0; }
 
   /* Ways to reach us */
-  .ways { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:36px; }
+  .ways { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-top:36px; }
   .way { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:24px; display:flex; flex-direction:column; gap:6px;
     transition:transform .25s, box-shadow .25s; }
   .way:hover { transform:translateY(-3px); box-shadow:0 2px 4px rgba(31,46,20,.05), 0 18px 40px rgba(31,46,20,.12); }
@@ -99,15 +105,25 @@
   .order .btn { background:var(--m300); color:var(--m900); }
   .order .btn:hover { background:#cddfa5; }
 
-  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px var(--pad) 40px; border-top:1px solid var(--line); max-width:1000px; margin:0 auto; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px var(--pad) 48px; border-top:1px solid var(--line); max-width:1100px; margin:0 auto; }
   footer strong { font-family:"Fraunces",Georgia,serif; font-size:1.2rem; color:var(--m900); display:block; margin-bottom:6px; }
+  [hidden] { display:none !important; }
+  .social { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; margin-top:12px; border-radius:50%;
+    background:var(--m900); color:#fff; transition:background .15s, transform .15s; }
+  .social:hover { background:var(--m700); transform:translateY(-2px); }
+  .foot-links { margin:10px 0 0; line-height:1.8; }
+  .foot-links a { color:var(--m700); font-weight:600; text-decoration:none; }
+  .foot-links a:hover { text-decoration:underline; }
 
   .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,150%); background:var(--m900); color:#fff; font-weight:600;
     padding:12px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(31,46,20,.3); transition:transform .3s, opacity .3s; z-index:50;
     opacity:0; pointer-events:none; }
   .toast.show { transform:translate(-50%,0); opacity:1; }
 
+  .brand, header nav a { white-space:nowrap; }
+  @media (max-width:380px) { .brand > span { display:none; } }
   @media (max-width:600px) {
+    .ways { grid-template-columns:1fr; }
     .fields { grid-template-columns:1fr; }
     .actions .btn { flex:1; }
   }
@@ -116,14 +132,15 @@
 </head>
 <body>
 
-<header class="topbar">
+<header class="topbar" id="topbar">
   <a class="brand" href="index.html">
     <img class="logo" src="logo/sibei-matcha-mark.svg" alt="" width="36" height="36">
     <span class="shop-name"></span>
   </a>
-  <nav class="links">
-    <a href="index.html#menu">Menu</a>
-    <a href="contact.html" class="on" aria-current="page">Contact Us</a>
+  <nav class="top-links">
+    <a class="toplink" href="index.html#menu">Menu</a>
+    <a class="toplink icon-link on" href="contact.html" aria-current="page" aria-label="Contact Us" title="Contact Us"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A2.5 2.5 0 0 1 4 13.5v-8A2.5 2.5 0 0 1 6.5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="12" cy="9.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/></svg></a>
+    <a class="tt-top" id="tiktok-top" hidden target="_blank" rel="noopener" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
   </nav>
 </header>
 
@@ -131,27 +148,24 @@
   <section class="intro">
     <span class="eyebrow">Get in touch</span>
     <h1>Contact <em>us</em></h1>
-    <p>Questions about your order, a big group order or an event? The quickest way to reach us is WhatsApp. You can also call or email.</p>
+    <p>Questions about your order, a big group order or an event? The quickest way to reach us is WhatsApp. You can also email us or follow us on TikTok.</p>
   </section>
 
   <section class="ways" aria-label="Ways to contact us">
+    <article class="way" id="tiktok-card" hidden>
+      <span class="icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></span>
+      <h2>TikTok</h2>
+      <span class="value" id="tiktok-handle"></span>
+      <p class="hint">Follow us for new drinks and promos.</p>
+      <div class="row"><a class="btn" id="tiktok-btn" target="_blank" rel="noopener">Follow on TikTok</a></div>
+    </article>
+
     <article class="way">
       <span class="icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
       <h2>WhatsApp</h2>
       <span class="value" data-phone></span>
       <p class="hint">Chat with us or send your order.</p>
       <div class="row"><a class="btn" id="wa-link" target="_blank" rel="noopener">Chat with us</a></div>
-    </article>
-
-    <article class="way">
-      <span class="icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
-      <h2>Call us</h2>
-      <span class="value" data-phone></span>
-      <p class="hint">Tap to call from your phone.</p>
-      <div class="row">
-        <a class="btn" id="tel-link">Call</a>
-        <button class="btn ghost" type="button" data-copy="phone">Copy</button>
-      </div>
     </article>
 
     <article class="way">
@@ -200,7 +214,8 @@
 <footer>
   <img class="foot-logo" src="logo/sibei-matcha-mark.svg" alt="" width="60" height="60">
   <strong class="shop-name"></strong>
-  <span>© <span id="year"></span> · <a href="index.html">Menu</a> · <a href="contact.html">Contact Us</a></span>
+  <p class="foot-links"><a href="contact.html">Contact Us</a> · <a id="foot-tel"></a> · <a id="foot-mail"></a></p>
+  <a class="social" id="tiktok" hidden target="_blank" rel="noopener" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -210,6 +225,7 @@
 const SHOP_NAME     = "Sibei Matcha";
 const PHONE_DISPLAY   = "+65 xxxxxxxx";     // phone number shown on the page (Call button uses this)
 const EMAIL           = "xxxxx@gmail.com";  // email shown on the page
+const TIKTOK_URL      = "https://www.tiktok.com/@tiktok_sale_sg";                 // e.g. "https://www.tiktok.com/@yourname"  ("" hides the TikTok icon)
 const WHATSAPP_DIGITS = "6581270360";       // used by "Chat with us" and "Send on WhatsApp": country code + number, digits only
 // While the phone or email above still contains "xxx", its Call / Send email / Copy buttons are hidden.
 // =============================================================
@@ -219,16 +235,30 @@ document.querySelectorAll(".shop-name").forEach(n => n.textContent = SHOP_NAME);
 document.querySelectorAll("[data-phone]").forEach(n => n.textContent = PHONE_DISPLAY);
 document.querySelectorAll("[data-email]").forEach(n => n.textContent = EMAIL);
 document.title = "Contact us · " + SHOP_NAME;
-$("year").textContent = new Date().getFullYear();
+$("foot-tel").textContent = PHONE_DISPLAY;
+if (!/x{3,}/i.test(PHONE_DISPLAY)) $("foot-tel").href = "tel:" + PHONE_DISPLAY.replace(/[^\d+]/g, "");
+$("foot-mail").textContent = EMAIL;
+if (!/x{3,}/i.test(EMAIL)) $("foot-mail").href = "mailto:" + EMAIL;
+const topbarEl = $("topbar");
+addEventListener("scroll", () => topbarEl.classList.toggle("scrolled", scrollY > 8), { passive: true });
+if (TIKTOK_URL) {
+  ["tiktok", "tiktok-top", "tiktok-btn"].forEach(id => { $(id).href = TIKTOK_URL; $(id).hidden = false; });
+  $("tiktok-card").hidden = false;
+  const handle = (TIKTOK_URL.match(/@[^/?#]+/) || [""])[0];      // e.g. "@tiktok_sale_sg"
+  $("tiktok-handle").textContent = handle || "TikTok";
+}
+
+// Optional mobile number: if filled in, must be a Singapore mobile (8 digits, starts with 8 or 9, not 99)
+$("m-phone").addEventListener("input", e => {
+  let d = e.target.value.replace(/\D/g, "");
+  if (d.length === 10 && d.startsWith("65")) d = d.slice(2);
+  e.target.setCustomValidity(!e.target.value.trim() || /^(8\d{7}|9[0-8]\d{6})$/.test(d) ? ""
+    : "Enter an 8-digit Singapore mobile number starting with 8 or 9, e.g. 9123 4567.");
+});
 
 const isPlaceholder = v => /x{3,}/i.test(v);
 $("wa-link").href   = `https://wa.me/${WHATSAPP_DIGITS}`;
-$("tel-link").href  = "tel:" + PHONE_DISPLAY.replace(/[^\d+]/g, "");
 $("mail-link").href = `mailto:${EMAIL}?subject=${encodeURIComponent("Hello " + SHOP_NAME)}`;
-if (isPlaceholder(PHONE_DISPLAY)) {
-  $("tel-link").remove();
-  document.querySelector('[data-copy="phone"]').remove();
-}
 if (isPlaceholder(EMAIL)) {
   $("mail-link").remove();
   document.querySelector('[data-copy="email"]').remove();

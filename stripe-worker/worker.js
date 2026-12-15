@@ -7,6 +7,9 @@
 // Set these in Cloudflare: Worker > Settings > Variables and Secrets
 //   STRIPE_SECRET_KEY   type "Secret"  your Stripe secret key: sk_test_... (testing) or sk_live_... (real money)
 //   SITE_URL            type "Text"    your menu's address, e.g. https://YOUR-USERNAME.github.io/drinks/
+// Optional, for filling in the address from a Singapore postal code (free OneMap account):
+//   ONEMAP_EMAIL        type "Text"    the email you registered with OneMap
+//   ONEMAP_PASSWORD     type "Secret"  your OneMap password
 
 // ============ KEEP THESE THE SAME AS THE DRINKS IN index.html ============
 const CURRENCY = "sgd";
@@ -43,6 +46,9 @@ export default {
     try {
       if (request.method === "POST" && url.pathname === "/checkout") {
         return json(await createCheckout(await request.json(), env, site));
+      }
+      if (request.method === "GET" && url.pathname === "/postal") {
+        return json(await postalLookup(url.searchParams.get("code"), env));
       }
       if (request.method === "GET" && url.pathname === "/session") {
         return json(await getSession(url.searchParams.get("id"), env));
@@ -110,7 +116,8 @@ async function createCheckout(body, env, site) {
     name,
     mobile: phone,
     sweetness: clean(body.sweetness, 450),
-    pickup_time: clean(body.time, 100),
+    pickup_or_delivery: clean(body.time, 100),
+    address: clean(body.address, 300),
     notes: clean(body.notes, 450),
   };
   for (const [k, v] of Object.entries(meta)) {
@@ -131,6 +138,48 @@ async function getSession(id, env) {
     total: s.amount_total,        // in cents
     currency: s.currency,
   };
+}
+
+// ---------- Singapore postal code -> street address (OneMap, by the Singapore Land Authority) ----------
+let oneMapToken = null, oneMapExpiry = 0;
+
+async function oneMapLogin(env) {
+  if (oneMapToken && Date.now() < oneMapExpiry - 3600e3) return oneMapToken;
+  const res = await fetch("https://www.onemap.gov.sg/api/auth/post/getToken", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: env.ONEMAP_EMAIL, password: env.ONEMAP_PASSWORD }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    console.log("OneMap login failed:", res.status, data.error || data.message);
+    throw fail("Address lookup is unavailable right now. Please type your address.", 503);
+  }
+  oneMapToken = data.access_token;
+  oneMapExpiry = Number(data.expiry_timestamp) * 1000 || Date.now() + 48 * 3600e3;
+  return oneMapToken;
+}
+
+async function postalLookup(code, env) {
+  if (!/^\d{6}$/.test(code || "")) throw fail("Singapore postal codes have 6 digits.");
+  if (!env.ONEMAP_EMAIL || !env.ONEMAP_PASSWORD) throw fail("Address lookup isn't set up. Please type your address.", 501);
+  const url = `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${code}&returnGeom=N&getAddrDetails=Y&pageNum=1`;
+  let token = await oneMapLogin(env);
+  let res = await fetch(url, { headers: { Authorization: token } });
+  if (res.status === 401) res = await fetch(url, { headers: { Authorization: "Bearer " + token } });
+  if (res.status === 401) {                       // token no longer valid: log in again once
+    oneMapToken = null;
+    token = await oneMapLogin(env);
+    res = await fetch(url, { headers: { Authorization: token } });
+  }
+  const data = await res.json().catch(() => ({}));
+  const hit = (data.results || []).find(r => r.POSTAL === code);
+  if (!hit) throw fail("Postal code not found.", 404);
+  const nil = v => !v || v === "NIL";
+  const title = s => s.toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase());
+  const street = [nil(hit.BLK_NO) ? "" : hit.BLK_NO, hit.ROAD_NAME].filter(Boolean).join(" ");
+  const address = [street, nil(hit.BUILDING) ? "" : hit.BUILDING].filter(Boolean).join(", ");
+  return { address: title(address), postal: code };
 }
 
 async function stripe(method, path, env, params) {

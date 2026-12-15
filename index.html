@@ -29,6 +29,7 @@
     --pad:clamp(16px,4vw,40px);
   }
   * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   html { scroll-behavior:smooth; }
   body {
     margin:0; color:var(--ink); -webkit-font-smoothing:antialiased;
@@ -112,6 +113,7 @@
   .tag { position:absolute; top:14px; left:14px; z-index:1; background:var(--m900); color:#fff; font-size:.7rem; font-weight:700;
     letter-spacing:.06em; text-transform:uppercase; padding:6px 11px; border-radius:999px; }
   .tag.sold { background:#8b8f84; }
+  .tag { box-shadow:0 2px 10px rgba(0,0,0,.18); }
   .info { padding:18px 20px 20px; display:flex; flex-direction:column; gap:6px; flex:1; }
   .info h3 { margin:0; font-size:1.1rem; font-weight:700; letter-spacing:-.01em; }
   .info p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.45; flex:1; }
@@ -128,10 +130,14 @@
     font-weight:700; color:var(--m900); -moz-appearance:textfield; appearance:textfield; }
   .stepper input.qty:focus { background:#fff; outline:2px solid var(--m500); }
   .stepper input.qty::-webkit-outer-spin-button, .stepper input.qty::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-  .stepper.sm { display:inline-flex; padding:3px; margin-top:6px; }
+  .stepper.sm { display:inline-flex; padding:3px; }
+  .qty-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  .del-item { display:inline-flex; align-items:center; gap:4px; border:0; background:none; color:var(--muted); font-size:.78rem; font-weight:600;
+    padding:6px 8px; border-radius:999px; cursor:pointer; }
+  .del-item:hover { background:#fbe9ec; color:#b3261e; }
   .stepper.sm button { width:28px; height:28px; font-size:1rem; }
   .stepper.sm input.qty { width:36px; padding:4px 0; font-size:.9rem; }
-  .items .nm .each { display:inline-block; margin-left:8px; color:var(--muted); font-size:.8rem; font-weight:500; }
+  .items .nm .each { color:var(--muted); font-size:.8rem; font-weight:500; }
   .card.soldout .art > svg { filter:grayscale(1); opacity:.5; }
   .soldtxt { font-size:.85rem; font-weight:600; color:var(--muted); }
 
@@ -143,6 +149,14 @@
   .top-links { display:flex; gap:6px; align-items:center; }
   .toplink { text-decoration:none; font-weight:600; font-size:.9rem; color:var(--m700); padding:9px 16px; border-radius:999px; }
   .toplink:hover, .toplink.on { background:var(--m100); }
+  .toplink.icon-link { display:inline-grid; place-items:center; width:38px; height:38px; padding:0; border-radius:50%; }
+  @media (max-width:420px) { .toplink.icon-link { width:34px; height:34px; } }
+  .brand, header nav a { white-space:nowrap; }
+  @media (max-width:380px) { .brand > span { display:none; } }
+  .tt-top { display:inline-grid; place-items:center; width:38px; height:38px; margin-left:2px; border-radius:50%;
+    background:var(--m900); color:#fff; transition:background .15s, transform .15s; }
+  .tt-top:hover { background:var(--m700); transform:translateY(-1px); }
+  @media (max-width:420px) { .toplink { padding:9px 10px; } .tt-top { width:34px; height:34px; } .brand { gap:8px; } }
 
   /* ---------- Cart bar ---------- */
   .cartbar { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:30;
@@ -198,7 +212,23 @@
   .sheet label, legend { display:flex; flex-direction:column; gap:6px; font-size:.82rem; font-weight:700; color:var(--muted); }
   input, textarea { font:inherit; font-weight:500; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px;
     background:#fff; color:var(--ink); outline:none; transition:border-color .15s; resize:vertical; }
-  input:focus, textarea:focus { border-color:var(--m500); }
+  input:focus, textarea:focus, select:focus { border-color:var(--m500); }
+  select { font:inherit; font-weight:500; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px;
+    background:#fff; color:var(--ink); outline:none; }
+  .opts .sw-head input.qty-sm { position:static; opacity:1; pointer-events:auto; width:50px; padding:4px 2px; border-radius:8px; text-align:center; font-weight:700; font-size:.85rem;
+    -moz-appearance:textfield; appearance:textfield; }
+  .sw-head input.qty-sm::-webkit-outer-spin-button, .sw-head input.qty-sm::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--m100); border-radius:999px; padding:4px; }
+  .sheet .seg label { display:block; font-size:.95rem; }
+  .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg span { display:block; text-align:center; padding:10px; border-radius:999px; font-weight:700; color:var(--m700); cursor:pointer; }
+  .seg input:checked + span { background:#fff; color:var(--m900); box-shadow:0 1px 6px rgba(31,46,20,.12); }
+  .seg input:focus-visible + span { outline:2px solid var(--m500); }
+  .addr-box { display:flex; flex-direction:column; gap:16px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .addr-status, .field-err { margin:-8px 0 0; font-size:.8rem; font-weight:600; color:var(--muted); }
+  .addr-status.ok { color:var(--m700); }
+  .field-err { color:#b3261e; }
   fieldset { border:0; padding:0; margin:0; }
   legend { padding:0; margin-bottom:8px; }
   .opts { display:flex; gap:6px; flex-wrap:wrap; }
@@ -214,6 +244,13 @@
   .send.alt { background:#fff; color:var(--m900); border:1.5px solid var(--line); margin-top:-6px; }
   .send.alt:hover { background:var(--m100); }
   .note { text-align:center; font-size:.8rem; color:var(--muted); margin:-6px 0 0; line-height:1.5; }
+  .note .ln { display:block; }
+  #pay-note.steps { text-align:left; }
+  #pay-note.steps .ln { padding-left:1.1em; text-indent:-1.1em; }
+  .disclaimer { max-width:1100px; margin:-24px auto 32px; padding:0 var(--pad); text-align:center; font-size:.8rem; color:var(--muted); }
+  .social { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; margin-top:12px; border-radius:50%;
+    background:var(--m900); color:#fff; transition:background .15s, transform .15s; }
+  .social:hover { background:var(--m700); transform:translateY(-2px); }
   .notice-text { margin:0; color:var(--muted); line-height:1.55; }
   .callout { background:var(--m100); color:var(--m900); border-radius:16px; padding:14px 16px; line-height:1.5; font-size:.95rem; }
   .callout b { display:block; margin-bottom:2px; }
@@ -241,7 +278,8 @@
   </a>
   <nav class="top-links">
     <a class="toplink on" href="#menu" aria-current="page">Menu</a>
-    <a class="toplink" href="contact.html">Contact Us</a>
+    <a class="toplink icon-link" href="contact.html" aria-label="Contact Us" title="Contact Us"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A2.5 2.5 0 0 1 4 13.5v-8A2.5 2.5 0 0 1 6.5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="12" cy="9.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/></svg></a>
+    <a class="tt-top" id="tiktok-top" hidden target="_blank" rel="noopener" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
   </nav>
 </header>
 
@@ -270,13 +308,15 @@
     <div class="chips" id="filters"></div>
   </div>
   <div class="grid" id="grid"></div>
+  <p class="disclaimer">Pictures are for illustration purposes only. Actual drinks may look different.</p>
 </section>
 
 <footer>
   <img class="foot-logo" src="logo/sibei-matcha-mark.svg" alt="" width="60" height="60">
   <strong id="footer-name"></strong>
   <span id="footer"></span>
-  <p class="foot-links"><a href="contact.html">Contact us</a> · <a id="foot-tel"></a> · <a id="foot-mail"></a></p>
+  <p class="foot-links"><a href="contact.html">Contact Us</a> · <a id="foot-tel"></a> · <a id="foot-mail"></a></p>
+  <a class="social" id="tiktok" hidden target="_blank" rel="noopener" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
 </footer>
 
 <div class="cartbar" id="cartbar">
@@ -295,7 +335,23 @@
     <div class="total"><span>Total</span><span id="total"></span></div>
     <label>Your name<input id="cname" required autocomplete="name" placeholder="e.g. Alex"></label>
     <label>Mobile number<input id="cphone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 9123 4567"></label>
-    <label>Pickup / delivery time<input id="ctime" placeholder="e.g. 3pm today"></label>
+    <p class="field-err" id="phone-err" hidden>Enter an 8-digit Singapore mobile number starting with 8 or 9, e.g. 9123 4567.</p>
+    <fieldset id="ful-wrap"><legend>Pickup or delivery</legend>
+      <div class="seg">
+        <label><input type="radio" name="ful" value="pickup" checked><span>Pickup</span></label>
+        <label><input type="radio" name="ful" value="delivery"><span>Delivery</span></label>
+      </div>
+    </fieldset>
+    <div class="addr-box" id="addr-box" hidden>
+      <label>Postal code<input id="cpostal" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="e.g. 238823"></label>
+      <p class="addr-status" id="addr-status" hidden></p>
+      <label>Address<input id="caddr" autocomplete="street-address" placeholder="Block, street, building"></label>
+      <label>Unit number (optional)<input id="cunit" placeholder="e.g. #05-12"></label>
+    </div>
+    <div class="two">
+      <label><span id="date-label">Pickup date</span><input id="cdate" type="date" required></label>
+      <label><span id="time-label">Pickup time</span><select id="ctime" required></select></label>
+    </div>
     <label>Notes<textarea id="cnotes" rows="2" placeholder="e.g. oat milk, less ice"></textarea></label>
     <button type="submit" class="send" id="pay-btn">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/></svg>
@@ -344,6 +400,26 @@ const CONTACT_EMAIL = "xxxxx@gmail.com";
 const STRIPE_WORKER_URL = "https://sibeimatcha.wteo006.workers.dev";
 // true = customers can also order on WhatsApp and pay later. false = online payment only.
 const ALLOW_PAY_LATER = true;
+
+// Badge colours on the drink pictures: tag (lower case) -> [background, text colour, symbol]
+const TAG_COLORS = {
+  "bestseller": ["#f2b33d", "#3a2a00", "★"],   // gold
+  "fan fave":   ["#e2557a", "#ffffff", "♥"],   // strawberry pink
+  "new":        ["#2f7fd8", "#ffffff", "✦"],   // bright blue
+  "test":       ["#8b8f84", "#ffffff", ""],    // grey
+};
+
+// Pickup / delivery at checkout
+const DELIVERY         = true;      // false = pickup only
+const OPEN_TIME        = "10:00";   // first time slot (24-hour clock)
+const CLOSE_TIME       = "20:00";   // last time slot
+const SLOT_MINUTES     = 30;        // minutes between time slots
+const MIN_LEAD_MINUTES = 30;        // for today: earliest slot is now + this many minutes
+const DAYS_AHEAD       = 14;        // how many days ahead customers can choose
+const CLOSED_DAYS      = [];        // days you're closed: 0 = Sun, 1 = Mon … 6 = Sat, e.g. [1]
+
+// TikTok: paste your profile link to show the TikTok icon in the footer ("" hides it)
+const TIKTOK_URL = "https://www.tiktok.com/@tiktok_sale_sg";              // e.g. "https://www.tiktok.com/@yourname"
 
 // Sweetness choices shown at checkout, separately for each drink. Use [] to hide.
 // To hide them for one drink only (e.g. pure matcha), add  sweetness: false  to that drink.
@@ -589,6 +665,7 @@ $("footer").textContent = FOOTER;
 $("foot-tel").textContent = CONTACT_PHONE;
 if (!/x{3,}/i.test(CONTACT_PHONE)) $("foot-tel").href = "tel:" + CONTACT_PHONE.replace(/[^\d+]/g, "");
 $("foot-mail").textContent = CONTACT_EMAIL;
+if (TIKTOK_URL) ["tiktok", "tiktok-top"].forEach(id => { $(id).href = TIKTOK_URL; $(id).hidden = false; });
 if (!/x{3,}/i.test(CONTACT_EMAIL)) $("foot-mail").href = "mailto:" + CONTACT_EMAIL;
 
 const words = SHOP_NAME.trim().split(/\s+/);
@@ -678,7 +755,12 @@ function drinkCard(d) {
   art.insertAdjacentHTML("beforeend", drinkArt(d));
   addPhoto(art, d);
   if (d.soldOut) art.appendChild(el("span", "tag sold", "Sold out"));
-  else if (d.tag) art.appendChild(el("span", "tag", d.tag));
+  else if (d.tag) {
+    const look = TAG_COLORS[d.tag.toLowerCase()];
+    const t = el("span", "tag", look && look[2] ? `${look[2]} ${d.tag}` : d.tag);
+    if (look) { t.style.background = look[0]; t.style.color = look[1]; }
+    art.appendChild(t);
+  }
 
   const info = el("div", "info");
   info.append(el("h3", "", d.name), el("p", "", d.desc || ""));
@@ -785,7 +867,19 @@ function sweetPicker(d, qty, idx) {
       const del   = btn("mini-btn del", "✕", "Remove this group", () => { st.extra.splice(gi, 1); draw(); });
       minus.disabled = g.n <= 1;
       plus.disabled = mainN <= 1;
-      wrap.append(chipRow([minus, el("strong", "", cupsText(g.n)), plus, del], g.s, `sweet-${idx}-x${gi}`, s => { g.s = s; }));
+      const maxN = g.n + mainN - 1;            // leave at least 1 cup in the main group
+      const box = document.createElement("input");
+      box.type = "number"; box.className = "qty-sm"; box.inputMode = "numeric";
+      box.min = 1; box.max = maxN; box.value = g.n;
+      box.setAttribute("aria-label", "Number of cups with this sweetness");
+      box.onfocus = () => box.select();
+      box.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); box.blur(); } };
+      box.onchange = () => {
+        const n = parseInt(box.value, 10);
+        g.n = isNaN(n) ? g.n : Math.max(1, Math.min(maxN, n));
+        draw();
+      };
+      wrap.append(chipRow([minus, box, el("small", "", g.n === 1 ? "cup" : "cups"), plus, del], g.s, `sweet-${idx}-x${gi}`, s => { g.s = s; }));
     });
     if (qty > 1 && mainN > 1) {
       wrap.append(btn("add-sweet", "+ Different sweetness for some cups", "Add a different sweetness for some cups",
@@ -823,11 +917,17 @@ function fillCheckout() {
     mini.innerHTML = drinkArt(l.d);
     addPhoto(mini, l.d);
     const nm = el("span", "nm", l.d.name);
-    const qtyRow = el("div");
-    qtyRow.append(qtyStepper(l.d, l.qty, q => {
+    const qtyRow = el("div", "qty-row");
+    const changeQty = q => {
       setQty(l.d.name, q);
       if (cartLines().length) fillCheckout(); else dlg.close();
-    }, true), el("span", "each", `× ${money(l.d.price)}`));
+    };
+    const rm = el("button", "del-item");
+    rm.type = "button";
+    rm.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Remove</span>';
+    rm.setAttribute("aria-label", `Remove ${l.d.name} from the order`);
+    rm.onclick = () => changeQty(0);
+    qtyRow.append(qtyStepper(l.d, l.qty, changeQty, true), el("span", "each", `× ${money(l.d.price)}`), rm);
     nm.append(qtyRow);
     line.append(mini, nm, el("span", "amt", money(l.sub)));
     li.append(line);
@@ -837,7 +937,7 @@ function fillCheckout() {
   $("total").textContent = money(total);
   if ($("pay-total")) $("pay-total").textContent = "· " + money(total);
 }
-$("checkout").onclick = () => { fillCheckout(); dlg.showModal(); };
+$("checkout").onclick = () => { fillCheckout(); setupDates(); dlg.showModal(); };
 $("close").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 
@@ -848,7 +948,9 @@ if (PAY_ONLINE) {
   $("wa-btn").classList.add("alt");
   $("wa-label").textContent = "Order on WhatsApp, pay later";
   if (!ALLOW_PAY_LATER) $("wa-btn").remove();
-  $("pay-note").textContent = "Card · Apple Pay · Google Pay · PayNow. Secure payment by Stripe. After paying, you'll send the order to us on WhatsApp.";
+  $("pay-note").classList.add("steps");
+  $("pay-note").innerHTML = '<span class="ln">1. Card · Apple Pay · Google Pay · PayNow. Secure payment by Stripe.</span>'
+    + '<span class="ln">2. After paying, you\'ll send the order to us on WhatsApp.</span>';
   document.querySelector(".how").innerHTML = "<li><b>1</b>Add your drinks</li><li><b>2</b>Pay online</li><li><b>3</b>Confirm on WhatsApp</li>";
 } else {
   $("pay-btn").remove();
@@ -870,10 +972,17 @@ function collectOrder() {
     ref: newRef(),
     items,
     name: $("cname").value.trim(),
-    phone: $("cphone").value.trim(),
+    phone: formatMobile($("cphone").value),
     // summary for the Stripe dashboard, e.g. "Classic Matcha Latte: 1× 50%, 1× 0%; Usucha: 0%"
     sweetness: items.filter(i => i.sweetness).map(i => `${i.name}: ${i.sweetness}`).join("; "),
-    time: $("ctime").value.trim(),
+    fulfilment: fulfilment(),
+    date: $("cdate").value,
+    slot: $("ctime").value,
+    postal: $("cpostal").value.trim(),
+    street: $("caddr").value.trim(),
+    unit: $("cunit").value.trim(),
+    time: whenText(),                                     // e.g. "Pickup: Tue, 16 Dec, 3:00 PM"
+    address: fulfilment() === "delivery" ? addressText() : "",
     notes: $("cnotes").value.trim(),
   };
 }
@@ -893,7 +1002,8 @@ function whatsappMessage(o, paidTotal) {
   msg += paidTotal != null ? "✅ PAID online (Stripe)\n\n" : "\n";
   if (o.name)      msg += `Name: ${o.name}\n`;
   if (o.phone)     msg += `Mobile: ${o.phone}\n`;
-  if (o.time)      msg += `Pickup/delivery: ${o.time}\n`;
+  if (o.time)      msg += `${o.time}\n`;
+  if (o.address)   msg += `Address: ${o.address}\n`;
   if (o.notes)     msg += `Notes: ${o.notes}\n`;
   return msg;
 }
@@ -909,11 +1019,121 @@ function clearCart() {
   render();
 }
 
-// Mobile number: needs at least 8 digits
-$("cphone").addEventListener("input", e => {
-  const digits = e.target.value.replace(/\D/g, "");
-  e.target.setCustomValidity(digits.length >= 8 && digits.length <= 15 ? "" : "Please enter a valid mobile number.");
+// Mobile number: Singapore mobile, 8 digits starting with 8 or 9 (not 99, those are emergency numbers).
+// "+65" in front is accepted and removed.
+function sgMobile(v) {
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.length === 10 && d.startsWith("65")) d = d.slice(2);
+  return /^(8\d{7}|9[0-8]\d{6})$/.test(d) ? d : null;
+}
+function formatMobile(v) { const d = sgMobile(v); return d ? `${d.slice(0, 4)} ${d.slice(4)}` : String(v || "").trim(); }
+function checkMobile(showError) {
+  const box = $("cphone"), ok = !!sgMobile(box.value);
+  box.setCustomValidity(ok || !box.value ? "" : "Enter an 8-digit Singapore mobile number starting with 8 or 9, e.g. 9123 4567.");
+  if (showError !== undefined) $("phone-err").hidden = ok || !box.value || !showError;
+  else if (ok) $("phone-err").hidden = true;
+}
+$("cphone").addEventListener("input", () => checkMobile());
+$("cphone").addEventListener("blur", () => checkMobile(true));
+
+// ---------- Pickup / delivery ----------
+const pad2 = n => String(n).padStart(2, "0");
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const fmtTime = m => `${(Math.floor(m / 60) % 12) || 12}:${pad2(m % 60)} ${m >= 720 ? "PM" : "AM"}`;
+const isoDate = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const niceDate = iso => iso ? new Date(iso + "T00:00").toLocaleDateString("en-SG", { weekday: "short", day: "numeric", month: "short" }) : "";
+
+function fulfilment() { const r = document.querySelector('input[name="ful"]:checked'); return r ? r.value : "pickup"; }
+
+// Time slots for one day (for today: only slots at least MIN_LEAD_MINUTES from now)
+function slotsFor(iso) {
+  const now = new Date();
+  const earliest = iso === isoDate(now) ? now.getHours() * 60 + now.getMinutes() + MIN_LEAD_MINUTES : 0;
+  const out = [];
+  for (let m = toMin(OPEN_TIME); m <= toMin(CLOSE_TIME); m += SLOT_MINUTES) if (m >= earliest) out.push(m);
+  return out;
+}
+function isClosed(iso) { return CLOSED_DAYS.includes(new Date(iso + "T00:00").getDay()); }
+function firstOpenDate() {
+  const d = new Date();
+  for (let i = 0; i <= DAYS_AHEAD; i++, d.setDate(d.getDate() + 1)) {
+    const iso = isoDate(d);
+    if (!isClosed(iso) && slotsFor(iso).length) return iso;
+  }
+  return "";
+}
+function setupDates() {
+  const box = $("cdate"), now = new Date(), last = new Date();
+  last.setDate(last.getDate() + DAYS_AHEAD);
+  box.min = isoDate(now); box.max = isoDate(last);
+  if (!box.value || box.value < box.min || box.value > box.max) box.value = firstOpenDate();
+  fillTimes();
+}
+function fillTimes() {
+  const sel = $("ctime"), iso = $("cdate").value, prev = sel.value;
+  sel.innerHTML = "";
+  let problem = "";
+  if (!iso) problem = "Choose a date first";
+  else if (iso < $("cdate").min || iso > $("cdate").max) problem = `Choose a date within the next ${DAYS_AHEAD} days`;
+  else if (isClosed(iso)) problem = "We're closed on this day. Please pick another date";
+  const slots = problem ? [] : slotsFor(iso);
+  if (!problem && !slots.length) problem = "No more times today. Please pick another date";
+  if (problem) { sel.add(new Option(problem, "")); sel.setCustomValidity(problem); return; }
+  sel.setCustomValidity("");
+  sel.add(new Option("Choose a time", ""));
+  slots.forEach(m => sel.add(new Option(fmtTime(m), fmtTime(m))));
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+function updateFul() {
+  const del = fulfilment() === "delivery";
+  $("addr-box").hidden = !del;
+  $("cpostal").required = $("caddr").required = del;
+  $("date-label").textContent = del ? "Delivery date" : "Pickup date";
+  $("time-label").textContent = del ? "Delivery time" : "Pickup time";
+}
+function whenText() {
+  if (!$("cdate").value || !$("ctime").value) return "";
+  return `${fulfilment() === "delivery" ? "Delivery" : "Pickup"}: ${niceDate($("cdate").value)}, ${$("ctime").value}`;
+}
+function addressText() {
+  const pc = $("cpostal").value.trim();
+  return [$("caddr").value.trim(), $("cunit").value.trim(), pc ? "Singapore " + pc : ""].filter(Boolean).join(", ");
+}
+$("cdate").addEventListener("change", fillTimes);
+document.querySelectorAll('input[name="ful"]').forEach(r => r.addEventListener("change", updateFul));
+if (!DELIVERY) $("ful-wrap").remove();
+updateFul();
+
+// Postal code: 6 digits; looks up the address through the payment helper (OneMap), if it's set up
+let postalReq = 0;
+function setAddrStatus(text, ok) {
+  const s = $("addr-status");
+  s.textContent = text; s.hidden = !text; s.classList.toggle("ok", !!ok);
+}
+$("cpostal").addEventListener("input", () => {
+  const box = $("cpostal"), v = box.value.replace(/\D/g, "").slice(0, 6);
+  box.value = v;
+  box.setCustomValidity(!v || v.length === 6 ? "" : "Singapore postal codes have 6 digits.");
+  if (v.length === 6) lookupPostal(v); else { postalReq++; setAddrStatus(""); }
 });
+async function lookupPostal(code) {
+  if (!WORKER) return;
+  const mine = ++postalReq;
+  setAddrStatus("Looking up address…");
+  try {
+    const res = await fetch(`${WORKER}/postal?code=${code}`);
+    const data = await res.json().catch(() => ({}));
+    if (mine !== postalReq) return;
+    if (res.ok && data.address) {
+      $("caddr").value = data.address;
+      setAddrStatus("✓ Address found. Please add your unit number if you have one.", true);
+    } else {
+      setAddrStatus(res.status === 404 ? "We couldn't find that postal code. Please type your address." : "Please type your address below.");
+    }
+  } catch (_) {
+    if (mine === postalReq) setAddrStatus("Please type your address below.");
+  }
+}
 
 // Simple message box (payment received / cancelled / problems)
 // opts: callout (highlighted text, first sentence in bold), note (small text under the button),
@@ -1001,6 +1221,7 @@ $("orderform").onsubmit = e => {
   openWhatsApp(o, null);
   dlg.close();
   $("orderform").reset();
+  updateFul(); setAddrStatus(""); $("phone-err").hidden = true;
   clearCart();
 };
 
@@ -1025,7 +1246,14 @@ async function handlePaymentReturn() {
       });
       render();
       $("cname").value = o.name || ""; $("cphone").value = o.phone || "";
-      $("ctime").value = o.time || ""; $("cnotes").value = o.notes || "";
+      $("cnotes").value = o.notes || "";
+      const ful = document.querySelector(`input[name="ful"][value="${o.fulfilment}"]`);
+      if (ful) ful.checked = true;
+      updateFul();
+      $("cpostal").value = o.postal || ""; $("caddr").value = o.street || ""; $("cunit").value = o.unit || "";
+      $("cdate").value = o.date || "";
+      setupDates();
+      $("ctime").value = o.slot || "";
     }
     showNotice("Payment cancelled", "No money was taken. Your drinks are still in your order whenever you're ready.", "Back to checkout", () => { notice.close(); $("checkout").click(); });
     return;
