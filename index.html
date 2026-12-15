@@ -317,22 +317,34 @@
   .callout b { display:block; margin-bottom:2px; }
 
   @media (max-width:760px) {
-    /* phones: drink picture on the left, shop name on the right, the rest underneath */
-    .hero { grid-template-columns:clamp(112px,40vw,260px) minmax(0,1fr); gap:0 clamp(12px,4vw,28px); }
+    /* phones: short banner. Picture on the left, shop name and button on the right, tagline underneath */
+    .hero { grid-template-columns:clamp(112px,37vw,220px) minmax(0,1fr); grid-template-rows:1fr auto auto; gap:0 clamp(12px,4vw,28px); padding-top:14px; padding-bottom:0; }
     .hero-text { display:contents; }
-    .hero-text > * { grid-column:1 / -1; justify-self:start; }
-    .hero .hero-art { grid-column:1; grid-row:2; margin:16px 0 18px; }
-    .hero .hero-text h1 { grid-column:2; grid-row:2; margin:16px 0 18px; font-size:clamp(2.5rem,14vw,5.4rem); }
-    .hero p { max-width:46ch; margin-bottom:22px; }
+    .hero .eyebrow, .hero .how { display:none; }
+    .hero .hero-art { grid-column:1; grid-row:1 / span 2; }
+    .hero .hero-text h1 { grid-column:2; grid-row:1; align-self:end; margin:0 0 12px; font-size:clamp(2.2rem,11.5vw,4.4rem); }
+    .hero .go { grid-column:2; grid-row:2; justify-self:start; align-self:start; margin-bottom:8px; padding:11px 18px; font-size:.92rem; }
+    .hero p { grid-column:1 / -1; grid-row:3; max-width:none; margin:10px 0 0; font-size:.95rem; line-height:1.45; }
     .hero-art .blob { box-shadow:0 0 0 6px var(--m100), 0 0 0 7px var(--m300), 0 14px 28px rgba(31,46,20,.16); }
     .hero-art .photo { box-shadow:none; }
     .d1 { width:13px; height:13px; top:9%; right:9%; } .d2 { width:8px; height:8px; }
-    .band { margin-top:36px; }
+    .band { margin-top:20px; }
     .menu-head { padding-top:40px; }
-    .menu-head h2, .search { flex:1 0 100%; }
+    .menu-head h2, .search { flex:1 0 100%; } .chips { margin-right:auto; }
     .search input { padding-top:12px; padding-bottom:12px; }
     .art { height:200px; }
   }
+  /* Phones: "i" on the photo, and the window with the full details of a drink */
+  .more { display:none; }
+  #detail .sheet { gap:12px; padding-top:0; }
+  #detail .art { height:250px; margin:0 -24px; }
+  #detail .x { position:absolute; top:14px; right:14px; z-index:2; background:rgba(255,254,250,.94); box-shadow:0 2px 10px rgba(0,0,0,.18); }
+  #detail h2 { margin-top:6px; line-height:1.1; }
+  #detail .price { font-size:1.5rem; }
+  #detail .notice-text { white-space:pre-line; }
+  #detail .d-foot { display:flex; align-items:center; gap:12px; margin-top:8px; }
+  #detail .d-foot .send { flex:1; padding:14px 12px; }
+  #detail .stepper input.qty { width:34px; }
   /* Phones: drinks as a compact list (small photo on the left, details on the right) */
   @media (max-width:640px) {
     #grid { grid-template-columns:1fr; gap:12px; }
@@ -351,6 +363,10 @@
     #grid .stepper input.qty { width:36px; }
     #grid .tag { top:8px; left:8px; font-size:.58rem; letter-spacing:.03em; padding:4px 8px; }
     #bundle-grid .art { height:150px; }
+    #grid .card { cursor:pointer; }
+    .more { display:grid; place-items:center; position:absolute; right:0; bottom:0; z-index:1; width:44px; height:44px; padding:0; border:0; background:none; cursor:pointer; }
+    .more span { width:24px; height:24px; border-radius:50%; background:rgba(255,254,250,.94); color:var(--m700); box-shadow:0 1px 6px rgba(0,0,0,.22);
+      display:grid; place-items:center; font:italic 700 .9rem/1 Georgia,serif; }
   }
   @media (max-width:350px) {
     #grid .art { flex-basis:92px; } #grid .tag { top:6px; left:5px; font-size:.52rem; padding:4px 6px; white-space:nowrap; }
@@ -479,6 +495,18 @@
   </form>
 </dialog>
 
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="sheet">
+    <button type="button" class="x" id="detail-close" aria-label="Close">✕</button>
+    <div class="art" id="detail-art"></div>
+    <h2 id="detail-title" tabindex="-1" autofocus></h2>
+    <p class="notice-text" id="detail-text"></p>
+    <span class="price" id="detail-price"></span>
+    <p class="notice-text" id="detail-sweet">You can choose the sweetness at checkout.</p>
+    <div class="d-foot" id="detail-foot"></div>
+  </div>
+</dialog>
+
 <dialog id="pick" aria-labelledby="pick-title">
   <div class="sheet">
     <div class="sheet-head">
@@ -562,6 +590,7 @@ const SWEETNESS = ["0%", "25%", "50%", "75%", "100%"];
 //   tag    : small badge, e.g. "Bestseller" or "New" (optional)
 //   image  : the drink's photo, e.g. "images/classic-matcha-latte.jpg". Put the photo file in the
 //            "images" folder with that exact name. Until the photo exists, the drawing is shown instead.
+//   details: longer text, shown under the description when a phone customer taps the drink (optional)
 //   soldOut: true greys the drink out (optional)
 //   mini   : true draws a small sample-size cup; noStraw: true leaves out the straw (optional)
 //   testOnly: true hides the drink from customers. It only shows when you open the site with ?test
@@ -1063,6 +1092,45 @@ function qtyStepper(d, qty, onSet, small, max = MAX_QTY) {
   return st;
 }
 
+// The badge on a drink picture, e.g. "★ Bestseller" or "Sold out"
+function tagFor(d) {
+  if (d.soldOut) return el("span", "tag sold", "Sold out");
+  if (!d.tag) return null;
+  const look = TAG_COLORS[d.tag.toLowerCase()];
+  const t = el("span", "tag", look && look[2] ? `${look[2]} ${d.tag}` : d.tag);
+  if (look) { t.style.background = look[0]; t.style.color = look[1]; }
+  return t;
+}
+
+// Phones: tapping a drink opens a window with the big photo and the full description
+const isPhone = matchMedia("(max-width:640px)");
+const detailDlg = $("detail");
+function openDetail(d) {
+  const art = $("detail-art"), foot = $("detail-foot"), had = cart[d.name] || 0, tag = tagFor(d);
+  art.innerHTML = drinkArt(d);
+  art.style.background = studioBg(d);
+  addPhoto(art, d);
+  if (tag) art.append(tag);
+  $("detail-title").textContent = d.name;
+  $("detail-text").textContent = [d.desc, d.details].filter(Boolean).join("\n\n");
+  $("detail-price").textContent = money(d.price);
+  $("detail-sweet").hidden = d.soldOut || !SWEETNESS.length || d.sweetness === false;
+  let n = had || 1;
+  const draw = () => {
+    foot.innerHTML = "";
+    if (d.soldOut) { foot.append(el("span", "soldtxt", "Sold out for now. Back soon.")); return; }
+    const go = el("button", "send", !n ? "Remove from order" : `${had ? "Update order" : "Add to order"} · ${money(d.price * n)}`);
+    go.type = "button";
+    go.onclick = () => { setQty(d.name, n); detailDlg.close(); };
+    foot.append(qtyStepper(d, n, q => { n = had ? q : Math.max(1, q); draw(); }), go);
+  };
+  draw();
+  detailDlg.showModal();
+  detailDlg.scrollTop = 0;
+}
+$("detail-close").onclick = () => detailDlg.close();
+detailDlg.addEventListener("click", e => { if (e.target === detailDlg) detailDlg.close(); });
+
 function drinkCard(d) {
   const card = el("article", "card" + (d.soldOut ? " soldout" : ""));
   const art = el("div", "art");
@@ -1070,13 +1138,14 @@ function drinkCard(d) {
   art.style.background = studioBg(d);
   art.insertAdjacentHTML("beforeend", drinkArt(d));
   addPhoto(art, d);
-  if (d.soldOut) art.appendChild(el("span", "tag sold", "Sold out"));
-  else if (d.tag) {
-    const look = TAG_COLORS[d.tag.toLowerCase()];
-    const t = el("span", "tag", look && look[2] ? `${look[2]} ${d.tag}` : d.tag);
-    if (look) { t.style.background = look[0]; t.style.color = look[1]; }
-    art.appendChild(t);
-  }
+  const tag = tagFor(d);
+  if (tag) art.append(tag);
+  const more = el("button", "more");
+  more.type = "button"; more.setAttribute("aria-label", `More about ${d.name}`);
+  more.append(el("span", "", "i"));
+  more.onclick = () => openDetail(d);
+  art.append(more);
+  card.onclick = e => { if (isPhone.matches && !e.target.closest("button, input, .foot")) openDetail(d); };
 
   const info = el("div", "info");
   info.append(el("h3", "", d.name), el("p", "", d.desc || ""));
