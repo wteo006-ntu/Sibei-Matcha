@@ -228,6 +228,8 @@
   .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .addr-status, .field-err { margin:-8px 0 0; font-size:.8rem; font-weight:600; color:var(--muted); }
   .addr-status.ok { color:var(--m700); }
+  .time-hint { margin:-8px 0 0; font-size:.8rem; font-weight:600; color:var(--muted); }
+  .time-hint.err { color:#b3261e; }
   .field-err { color:#b3261e; }
   fieldset { border:0; padding:0; margin:0; }
   legend { padding:0; margin-bottom:8px; }
@@ -350,8 +352,9 @@
     </div>
     <div class="two">
       <label><span id="date-label">Pickup date</span><input id="cdate" type="date" required></label>
-      <label><span id="time-label">Pickup time</span><select id="ctime" required></select></label>
+      <label><span id="time-label">Pickup time</span><input id="ctime" type="time" step="60" required></label>
     </div>
+    <p class="time-hint" id="time-hint"></p>
     <label>Notes<textarea id="cnotes" rows="2" placeholder="e.g. oat milk, less ice"></textarea></label>
     <button type="submit" class="send" id="pay-btn">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/></svg>
@@ -411,10 +414,9 @@ const TAG_COLORS = {
 
 // Pickup / delivery at checkout
 const DELIVERY         = true;      // false = pickup only
-const OPEN_TIME        = "10:00";   // first time slot (24-hour clock)
-const CLOSE_TIME       = "20:00";   // last time slot
-const SLOT_MINUTES     = 30;        // minutes between time slots
-const MIN_LEAD_MINUTES = 30;        // for today: earliest slot is now + this many minutes
+const OPEN_TIME        = "00:00";   // earliest time customers can choose (24-hour clock); "00:00" = any time
+const CLOSE_TIME       = "23:59";   // latest time customers can choose
+const MIN_LEAD_MINUTES = 15;        // for today: earliest time is now + this many minutes (0 = any time not yet passed)
 const DAYS_AHEAD       = 14;        // how many days ahead customers can choose
 const CLOSED_DAYS      = [];        // days you're closed: 0 = Sun, 1 = Mon … 6 = Sat, e.g. [1]
 
@@ -1046,20 +1048,20 @@ const niceDate = iso => iso ? new Date(iso + "T00:00").toLocaleDateString("en-SG
 
 function fulfilment() { const r = document.querySelector('input[name="ful"]:checked'); return r ? r.value : "pickup"; }
 
-// Time slots for one day (for today: only slots at least MIN_LEAD_MINUTES from now)
-function slotsFor(iso) {
-  const now = new Date();
-  const earliest = iso === isoDate(now) ? now.getHours() * 60 + now.getMinutes() + MIN_LEAD_MINUTES : 0;
-  const out = [];
-  for (let m = toMin(OPEN_TIME); m <= toMin(CLOSE_TIME); m += SLOT_MINUTES) if (m >= earliest) out.push(m);
-  return out;
+// Customers pick any time between OPEN_TIME and CLOSE_TIME (for today: at least MIN_LEAD_MINUTES from now)
+const hhmm = m => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+function earliestFor(iso) {
+  const now = new Date(), open = toMin(OPEN_TIME);
+  if (iso !== isoDate(now)) return open;
+  return Math.max(open, now.getHours() * 60 + now.getMinutes() + MIN_LEAD_MINUTES);
 }
 function isClosed(iso) { return CLOSED_DAYS.includes(new Date(iso + "T00:00").getDay()); }
+function dayAvailable(iso) { return !isClosed(iso) && earliestFor(iso) <= toMin(CLOSE_TIME); }
 function firstOpenDate() {
   const d = new Date();
   for (let i = 0; i <= DAYS_AHEAD; i++, d.setDate(d.getDate() + 1)) {
     const iso = isoDate(d);
-    if (!isClosed(iso) && slotsFor(iso).length) return iso;
+    if (dayAvailable(iso)) return iso;
   }
   return "";
 }
@@ -1070,21 +1072,43 @@ function setupDates() {
   if (!box.value || box.value < box.min || box.value > box.max) box.value = firstOpenDate();
   fillTimes();
 }
-function fillTimes() {
-  const sel = $("ctime"), iso = $("cdate").value, prev = sel.value;
-  sel.innerHTML = "";
-  let problem = "";
-  if (!iso) problem = "Choose a date first";
-  else if (iso < $("cdate").min || iso > $("cdate").max) problem = `Choose a date within the next ${DAYS_AHEAD} days`;
-  else if (isClosed(iso)) problem = "We're closed on this day. Please pick another date";
-  const slots = problem ? [] : slotsFor(iso);
-  if (!problem && !slots.length) problem = "No more times today. Please pick another date";
-  if (problem) { sel.add(new Option(problem, "")); sel.setCustomValidity(problem); return; }
-  sel.setCustomValidity("");
-  sel.add(new Option("Choose a time", ""));
-  slots.forEach(m => sel.add(new Option(fmtTime(m), fmtTime(m))));
-  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+function setTimeHint(text, isError) {
+  const h = $("time-hint");
+  h.textContent = text; h.hidden = !text; h.classList.toggle("err", !!isError);
 }
+// Called when the date changes: sets the allowed time range for that day
+function fillTimes() {
+  const box = $("ctime"), iso = $("cdate").value;
+  let problem = "";
+  if (!iso) problem = "Choose a date first.";
+  else if (iso < $("cdate").min || iso > $("cdate").max) problem = `Choose a date within the next ${DAYS_AHEAD} days.`;
+  else if (isClosed(iso)) problem = "We're closed on this day. Please pick another date.";
+  else if (!dayAvailable(iso)) problem = "No more times today. Please pick another date.";
+  if (problem) { box.setCustomValidity(problem); setTimeHint(problem, true); return; }
+  box.min = hhmm(earliestFor(iso));
+  box.max = CLOSE_TIME;
+  checkTime();
+}
+// Checks the chosen time and shows the allowed range under the boxes
+function checkTime() {
+  const box = $("ctime"), iso = $("cdate").value;
+  if (!iso || !dayAvailable(iso)) return fillTimes();
+  const from = earliestFor(iso), to = toMin(CLOSE_TIME);
+  const laterToday = iso === isoDate(new Date()) && from > toMin(OPEN_TIME);
+  let msg = "";
+  if (box.value) {
+    const m = toMin(box.value);
+    const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+    if (m < from) msg = !laterToday ? `Please choose a time from ${fmtTime(from)}.`
+      : m < nowMin ? `That time has already passed. Please choose ${fmtTime(from)} or later.`
+      : `We need at least ${MIN_LEAD_MINUTES} minutes to prepare. Please choose ${fmtTime(from)} or later.`;
+    else if (m > to) msg = `Please choose a time before ${fmtTime(to)}.`;
+  }
+  box.setCustomValidity(msg);
+  setTimeHint(msg, true);          // a hint only appears when the chosen time can't be used
+}
+$("ctime").addEventListener("input", checkTime);
+$("ctime").addEventListener("change", checkTime);
 function updateFul() {
   const del = fulfilment() === "delivery";
   $("addr-box").hidden = !del;
@@ -1094,7 +1118,7 @@ function updateFul() {
 }
 function whenText() {
   if (!$("cdate").value || !$("ctime").value) return "";
-  return `${fulfilment() === "delivery" ? "Delivery" : "Pickup"}: ${niceDate($("cdate").value)}, ${$("ctime").value}`;
+  return `${fulfilment() === "delivery" ? "Delivery" : "Pickup"}: ${niceDate($("cdate").value)}, ${fmtTime(toMin($("ctime").value))}`;
 }
 function addressText() {
   const pc = $("cpostal").value.trim();
@@ -1255,6 +1279,7 @@ async function handlePaymentReturn() {
       $("cdate").value = o.date || "";
       setupDates();
       $("ctime").value = o.slot || "";
+      checkTime();
     }
     showNotice("Payment cancelled", "No money was taken. Your drinks are still in your order whenever you're ready.", "Back to checkout", () => { notice.close(); $("checkout").click(); });
     return;
