@@ -51,10 +51,7 @@
   .toplink:hover, .toplink.on { background:var(--m100); }
   .toplink.icon-link { display:inline-grid; place-items:center; width:38px; height:38px; padding:0; border-radius:50%; }
   @media (max-width:420px) { .toplink.icon-link { width:34px; height:34px; } }
-  .tt-top { display:inline-grid; place-items:center; width:38px; height:38px; margin-left:2px; border-radius:50%;
-    color:var(--m700); transition:background .15s; }
-  .tt-top:hover { background:var(--m100); }
-  @media (max-width:420px) { .toplink { padding:9px 10px; } .tt-top { width:34px; height:34px; } .brand { gap:8px; } }
+  @media (max-width:420px) { .toplink { padding:9px 10px; } .brand { gap:8px; } }
 
   main { max-width:1000px; margin:0 auto; padding:0 var(--pad); }
 
@@ -138,7 +135,6 @@
     <a class="toplink" href="index.html#menu">Menu</a>
     <a class="toplink on" href="news.html" aria-current="page">News</a>
     <a class="toplink icon-link" href="contact.html" aria-label="Contact Us" title="Contact Us"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A2.5 2.5 0 0 1 4 13.5v-8A2.5 2.5 0 0 1 6.5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="12" cy="9.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/></svg></a>
-    <a class="tt-top" id="tiktok-top" hidden target="_blank" rel="noopener" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
   </nav>
 </header>
 
@@ -193,7 +189,7 @@ $("foot-mail").textContent = EMAIL;
 if (!/x{3,}/i.test(EMAIL)) $("foot-mail").href = "mailto:" + EMAIL;
 addEventListener("scroll", () => $("topbar").classList.toggle("scrolled", scrollY > 8), { passive: true });
 if (TIKTOK_URL) {
-  ["tiktok", "tiktok-top"].forEach(id => { $(id).href = TIKTOK_URL; $(id).hidden = false; });
+  ["tiktok"].forEach(id => { $(id).href = TIKTOK_URL; $(id).hidden = false; });
   $("tiktok").textContent = "TikTok : " + ((TIKTOK_URL.match(/@[^/?#]+/) || [""])[0] || "Follow us");
 }
 
