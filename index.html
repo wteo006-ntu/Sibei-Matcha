@@ -111,6 +111,15 @@
 
   .grid { max-width:1100px; margin:24px auto 0; padding:0 var(--pad) 28px;
     display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px; }
+  /* Drink of the month strip (links to the News page) */
+  .month { display:flex; align-items:center; gap:14px; max-width:calc(1100px - 2 * var(--pad)); margin:24px auto 0; padding:12px 20px 12px 12px;
+    background:var(--m900); color:#fff; border-radius:20px; text-decoration:none; transition:background .15s; }
+  .month:hover { background:var(--m700); }
+  .month-text { flex:1; min-width:0; line-height:1.3; }
+  .month-text small { display:block; color:var(--m300); font-size:.75rem; font-weight:600; }
+  .month-go { font-weight:700; font-size:.9rem; white-space:nowrap; color:var(--m300); }
+  @media (max-width:1100px) { .month { margin-left:var(--pad); margin-right:var(--pad); } }
+  .card.flash { box-shadow:0 0 0 3px var(--m500), var(--shadow); }
   #lists { display:flex; flex-direction:column; }
   #menu.searching #bundle-sec { order:1; }        /* when searching, single drinks come first */
   #lists h3.sec { max-width:1100px; margin:28px auto -6px; padding:0 var(--pad); font-size:1.15rem; font-weight:700; color:var(--m900); }
@@ -324,6 +333,31 @@
     .search input { padding-top:12px; padding-bottom:12px; }
     .art { height:200px; }
   }
+  /* Phones: drinks as a compact list (small photo on the left, details on the right) */
+  @media (max-width:640px) {
+    #grid { grid-template-columns:1fr; gap:12px; }
+    #grid .card { flex-direction:row; border-radius:20px; }
+    #grid .art { flex:0 0 116px; height:auto; min-height:128px; padding-bottom:4px; }
+    #grid .art svg { height:112px; }
+    #grid .art svg.bowl { height:auto; width:100px; }
+    #grid .info { min-width:0; padding:12px 12px 10px 14px; gap:3px; }
+    #grid .info h3 { font-size:1rem; line-height:1.25; }
+    #grid .info p { font-size:.82rem; line-height:1.4; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; flex:0 1 auto; }
+    #grid .foot { margin-top:auto; padding-top:4px; min-height:44px; }
+    #grid .price { font-size:1.15rem; }
+    #grid .add { width:40px; height:40px; }
+    #grid .stepper { padding:3px; }
+    #grid .stepper button { width:34px; height:34px; }
+    #grid .stepper input.qty { width:36px; }
+    #grid .tag { top:8px; left:8px; font-size:.58rem; letter-spacing:.03em; padding:4px 8px; }
+    #bundle-grid .art { height:150px; }
+  }
+  @media (max-width:350px) {
+    #grid .art { flex-basis:92px; } #grid .tag { top:6px; left:5px; font-size:.52rem; padding:4px 6px; white-space:nowrap; }
+    #grid .art svg.bowl { width:82px; }
+    #grid .stepper button { width:32px; height:32px; }
+    #grid .stepper input.qty { width:30px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *:not(#band-text), *::before, *::after { animation:none !important; transition:none !important; }
     #band-text { animation-duration:90s; }   /* banner keeps scrolling, just slower */
@@ -340,6 +374,7 @@
   </a>
   <nav class="top-links">
     <a class="toplink on" href="#menu" aria-current="page">Menu</a>
+    <a class="toplink" href="news.html">News</a>
     <a class="toplink icon-link" href="contact.html" aria-label="Contact Us" title="Contact Us"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A2.5 2.5 0 0 1 4 13.5v-8A2.5 2.5 0 0 1 6.5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="12" cy="9.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/></svg></a>
     <a class="tt-top" id="tiktok-top" hidden target="_blank" rel="noopener" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
   </nav>
@@ -375,6 +410,7 @@
     <div class="chips" id="filters"></div>
   </div>
   <p class="sr-only" id="search-status" role="status"></p>
+  <a class="month" id="month" href="news.html" hidden><span class="mini" id="month-pic"></span><span class="month-text"><small id="month-label"></small><b id="month-name"></b></span><span class="month-go">See News <span aria-hidden="true">→</span></span></a>
   <div id="lists">
     <div id="bundle-sec">
       <h3 class="sec">Bundles <small>Save when you order more</small></h3>
@@ -472,6 +508,7 @@
   </div>
 </dialog>
 
+<script src="news.js"></script>
 <script>
 // ===================== EDIT THIS SECTION =====================
 const SHOP_NAME = "Sibei Matcha";
@@ -500,6 +537,7 @@ const TAG_COLORS = {
   "bestseller": ["#f2b33d", "#3a2a00", "★"],   // gold
   "fan fave":   ["#e2557a", "#ffffff", "♥"],   // strawberry pink
   "new":        ["#2f7fd8", "#ffffff", "✦"],   // bright blue
+  "this month": ["#7a3e9d", "#ffffff", "◆"],   // purple (drink of the month, from news.js)
   "test":       ["#8b8f84", "#ffffff", ""],    // grey
 };
 
@@ -556,6 +594,11 @@ const BUNDLES = [
 
 const $ = id => document.getElementById(id);
 const money = n => CURRENCY + Number(n).toFixed(2);
+// Drink of the month (from news.js): joins the menu as the first drink while its dates are on
+const LIVE_SPECIALS = typeof SPECIALS !== "undefined" && typeof isLive === "function" ? SPECIALS.filter(isLive) : [];
+LIVE_SPECIALS.slice().reverse().forEach(x => {
+  if (!DRINKS.some(d => d.name === x.name)) DRINKS.unshift({ category: "Latte", tag: "This month", ...x, special: true });
+});
 const byName = Object.fromEntries(DRINKS.map(d => [d.name, d]));
 const SHOW_TEST = new URLSearchParams(location.search).has("test");
 const MENU = DRINKS.filter(d => !d.testOnly || SHOW_TEST);   // drinks customers can see
@@ -789,7 +832,7 @@ if (words.length > 1) {
 }
 
 // The drink in the big circle at the top: the first drink marked hero: true, otherwise the first normal iced drink (never the Test Drink)
-const heroDrink = MENU.find(d => d.hero) || MENU.find(d => !d.hot && !d.soldOut && !d.testOnly && !d.mini && d.category !== "Test") || MENU[0];
+const heroDrink = MENU.find(d => d.hero) || MENU.find(d => !d.hot && !d.soldOut && !d.testOnly && !d.mini && !d.special && d.category !== "Test") || MENU[0];
 if (heroDrink) {
   const heroArt = $("hero-art");
   heroArt.querySelector(".blob").style.background = studioBg(heroDrink);
@@ -808,7 +851,8 @@ addEventListener("scroll", () => $("topbar").classList.toggle("scrolled", scroll
 
 // ---------- Bundles ----------
 // Drinks a customer can choose in a mix & match bundle (never the Test Drink or sold-out drinks)
-const choicesOf = b => MENU.filter(d => !d.soldOut && !d.testOnly && d.category !== "Test" && !(b.exclude || []).includes(d.name));
+const choicesOf = b => MENU.filter(d => !d.soldOut && !d.testOnly && d.category !== "Test" && !(b.exclude || []).includes(d.name))
+  .sort((x, y) => !!x.special - !!y.special);      // drink of the month last
 const tally = names => names.reduce((t, n) => { t[n] = (t[n] || 0) + 1; return t; }, {});
 const sumOf = t => Object.values(t).reduce((a, n) => a + n, 0);
 const normalPrice = picks => Object.entries(picks).reduce((a, [n, q]) => a + byName[n].price * q, 0);
@@ -1081,6 +1125,7 @@ function render() {
   const shown = MENU.filter(d => (currentCategory === "All" || d.category === currentCategory) && matchesSearch(d, typed));
   shown.forEach(d => grid.appendChild(drinkCard(d)));
   $("bundle-sec").hidden = !bundles.length;
+  $("month").hidden = !LIVE_SPECIALS.length || currentCategory !== "All" || typed.length > 0;
   $("drink-sec").hidden = !shown.length && bundles.length > 0;
   $("drink-head").hidden = !bundles.length;
   const found = shown.length + bundles.length;
@@ -1108,6 +1153,47 @@ function render() {
     c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
   }
   lastCount = count;
+  saveCart();
+}
+
+// The order is kept while the customer looks at News or Contact Us (until they close the tab)
+function saveCart() {
+  try { sessionStorage.setItem("order", JSON.stringify({ cart, bundles: bundleCart, sweet: sweetPick })); } catch (_) {}
+}
+function restoreCart() {
+  let o = null;
+  try { o = JSON.parse(sessionStorage.getItem("order")); } catch (_) {}
+  if (!o) return;
+  const ok = n => MENU.some(d => d.name === n && !d.soldOut);
+  const sweet = o.sweet || {};
+  Object.entries(o.cart || {}).forEach(([n, q]) => { if (ok(n) && q > 0) { cart[n] = q; if (sweet[n]) sweetPick[n] = sweet[n]; } });
+  (o.bundles || []).forEach(x => {
+    const b = bundleByName[x.name];
+    if (!b || bundleSoldOut(b) || !Object.keys(x.picks).every(ok)) return;
+    const entry = addBundle(b, x.picks);
+    if (entry) Object.keys(x.picks).forEach(n => { const v = sweet[`#${x.id}|${n}`]; if (v) sweetPick[bundleKey(entry, n)] = v; });
+  });
+}
+addEventListener("pagehide", saveCart);
+
+// Links from the News page:  index.html?add=Gula Melaka Matcha  puts that drink in the order,
+//                            index.html?show=Bundles  opens the menu on that filter
+function handleLinks() {
+  const q = new URLSearchParams(location.search), add = q.get("add"), show = q.get("show");
+  if (!add && !show) return;
+  history.replaceState(null, "", location.pathname);       // so refreshing doesn't add it again
+  const chip = show && [...nav.children].find(x => x.textContent.toLowerCase() === show.toLowerCase());
+  if (chip) pickCategory(chip.textContent);
+  let target = $("menu");
+  const d = add && MENU.find(x => x.name === add && !x.soldOut);
+  if (d) {
+    if (!cart[d.name]) setQty(d.name, 1);
+    target = [...document.querySelectorAll("#grid .card")].find(x => x.querySelector("h3").textContent === d.name) || target;
+    target.classList.add("flash");
+    setTimeout(() => document.querySelectorAll(".card.flash").forEach(x => x.classList.remove("flash")), 2500);
+  }
+  const go = () => target.isConnected && target.scrollIntoView({ block: d ? "center" : "start", behavior: "instant" });
+  go(); addEventListener("load", go, { once: true });
 }
 
 const nav = $("filters");
@@ -1618,6 +1704,7 @@ async function handlePaymentReturn() {
 
   if (cancelled) {
     if (o) {
+      clearCart();                     // the order is put back from the cancelled payment below
       o.items.forEach(i => {
         if (i.drinks) {                // a bundle: put it back only if it's still on the menu with the same drinks
           const b = bundleByName[i.name];
@@ -1652,6 +1739,7 @@ async function handlePaymentReturn() {
     const order = o && o.ref === s.ref ? o : { ref: s.ref || "", items: [] };
     if (s.paid) {
       localStorage.removeItem("pendingOrder");
+      clearCart();
       const po = { order, paid: (s.total || 0) / 100, at: Date.now() };
       localStorage.setItem("paidOrder", JSON.stringify(po));
       showPaidNotice(po, false);
@@ -1667,7 +1755,17 @@ async function handlePaymentReturn() {
   }
 }
 
+if (LIVE_SPECIALS.length) {
+  const d = byName[LIVE_SPECIALS[0].name];
+  $("month-pic").style.background = studioBg(d);
+  $("month-pic").innerHTML = drinkArt(d);
+  addPhoto($("month-pic"), d);
+  $("month-label").textContent = `Drink of the month · ${money(d.price)}`;
+  $("month-name").textContent = d.name;
+}
+restoreCart();
 render();
+handleLinks();
 if (PAY_ONLINE) handlePaymentReturn();
 </script>
 </body>

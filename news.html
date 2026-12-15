@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>News · Sibei Matcha</title>
+<link rel="icon" type="image/svg+xml" href="logo/sibei-matcha-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png">
+<link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<meta name="description" content="This month's special drink and the latest news from Sibei Matcha.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="News · Sibei Matcha">
+<meta property="og:description" content="This month's special drink and the latest news from Sibei Matcha.">
+<meta property="og:url" content="https://wteo006-ntu.github.io/Sibei-Matcha/news.html">
+<meta property="og:image" content="https://wteo006-ntu.github.io/Sibei-Matcha/logo/share-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f5ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:#f7f5ec; --card:#fffefa; --ink:#1f2a17; --muted:#6c7361; --line:#e5e5d4;
+    --m900:#1f2e14; --m700:#3d5a24; --m500:#6f9a3e; --m300:#b9d08a; --m100:#e8efd6;
+    --radius:24px;
+    --shadow:0 1px 2px rgba(31,46,20,.05), 0 10px 28px rgba(31,46,20,.07);
+    --pad:clamp(16px,4vw,40px);
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); -webkit-font-smoothing:antialiased;
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:radial-gradient(1100px 600px at 105% -10%, var(--m100), transparent 60%), var(--paper);
+  }
+  a { color:inherit; }
+  button { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--m500); outline-offset:2px; }
+
+  /* Top bar (same as the menu page) */
+  .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:14px var(--pad); background:rgba(247,245,236,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid transparent; transition:border-color .2s; }
+  .topbar.scrolled { border-color:var(--line); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em; text-decoration:none; color:var(--ink); }
+  .logo { width:36px; height:36px; display:block; }
+  .foot-logo { display:block; width:60px; height:60px; margin:0 auto 10px; }
+  .top-links { display:flex; gap:6px; align-items:center; }
+  .toplink { text-decoration:none; font-weight:600; font-size:.9rem; color:var(--m700); padding:9px 16px; border-radius:999px; }
+  .toplink:hover, .toplink.on { background:var(--m100); }
+  .toplink.icon-link { display:inline-grid; place-items:center; width:38px; height:38px; padding:0; border-radius:50%; }
+  @media (max-width:420px) { .toplink.icon-link { width:34px; height:34px; } }
+  .tt-top { display:inline-grid; place-items:center; width:38px; height:38px; margin-left:2px; border-radius:50%;
+    color:var(--m700); transition:background .15s; }
+  .tt-top:hover { background:var(--m100); }
+  @media (max-width:420px) { .toplink { padding:9px 10px; } .tt-top { width:34px; height:34px; } .brand { gap:8px; } }
+
+  main { max-width:1000px; margin:0 auto; padding:0 var(--pad); }
+
+  /* Heading */
+  .intro { padding:clamp(36px,7vw,72px) 0 8px; }
+  .eyebrow { display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--m700); background:var(--m100); padding:7px 13px; border-radius:999px; }
+  h1 { font-family:"Fraunces",Georgia,serif; font-weight:700; font-size:clamp(3rem,9vw,5.2rem); line-height:.95;
+    letter-spacing:-.035em; margin:18px 0 14px; color:var(--m900); }
+  h1 em { font-style:italic; font-weight:600; color:var(--m500); }
+  .intro p { font-size:1.08rem; line-height:1.55; color:var(--muted); max-width:46ch; margin:0; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; background:var(--m700); color:#fff;
+    font-weight:700; padding:12px 18px; border-radius:999px; cursor:pointer; text-decoration:none; white-space:nowrap; transition:background .15s; }
+  .btn:hover { background:var(--m900); }
+  .btn.ghost { background:#fff; color:var(--m900); border:1.5px solid var(--line); }
+  .btn.ghost:hover { background:var(--m100); }
+
+  /* Drink of the month */
+  .special { display:grid; grid-template-columns:1.15fr 1fr; margin-top:32px; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+  .special .pic { position:relative; min-height:380px; display:grid; place-items:end center; overflow:hidden; }
+  .special .pic svg { position:relative; height:330px; margin-bottom:14px; }
+  .special .pic svg.bowl { height:auto; width:62%; }
+  .special .pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .special .txt { padding:clamp(24px,4vw,44px); display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
+  .label { font-size:.85rem; font-weight:700; color:#7a3e9d; }
+  .special h2 { font-family:"Fraunces",Georgia,serif; font-size:clamp(2rem,5vw,2.9rem); line-height:1.05; letter-spacing:-.025em; margin:8px 0 12px; color:var(--m900); }
+  .special p { margin:0; color:var(--muted); line-height:1.6; max-width:40ch; }
+  .meta { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin:20px 0 22px; }
+  .meta b { font-family:"Fraunces",Georgia,serif; font-size:1.8rem; color:var(--m700); }
+  .meta span { color:var(--muted); font-weight:600; font-size:.92rem; }
+  .special .btn { padding:15px 26px; }
+
+  /* News items */
+  .news-title { font-family:"Fraunces",Georgia,serif; font-size:clamp(1.6rem,4vw,2rem); letter-spacing:-.02em; margin:48px 0 0; color:var(--m900); }
+  .news { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; margin-top:18px; }
+  .item { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:26px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+  .item time { font-size:.82rem; font-weight:600; color:var(--muted); }
+  .item h3 { margin:0; font-size:1.2rem; color:var(--m900); }
+  .item p { margin:0 0 10px; color:var(--muted); line-height:1.55; max-width:62ch; }
+  .item .btn { margin-top:auto; }
+  .nothing { margin-top:32px; color:var(--muted); line-height:1.6; }
+  .order { margin-top:36px; }
+
+  /* Order call-to-action */
+  .order { margin:28px 0 56px; border-radius:var(--radius); background:var(--m900); color:var(--m100); padding:clamp(24px,5vw,40px);
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  .order h2 { margin:0; font-family:"Fraunces",Georgia,serif; font-size:clamp(1.6rem,4vw,2.2rem); color:#fff; letter-spacing:-.02em; }
+  .order h2 em { font-style:italic; color:var(--m300); font-weight:600; }
+  .order p { margin:6px 0 0; opacity:.8; }
+  .order .btn { background:var(--m300); color:var(--m900); }
+  .order .btn:hover { background:#cddfa5; }
+
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px var(--pad) 48px; border-top:1px solid var(--line); max-width:1100px; margin:0 auto; }
+  footer strong { font-family:"Fraunces",Georgia,serif; font-size:1.2rem; color:var(--m900); display:block; margin-bottom:6px; }
+  [hidden] { display:none !important; }
+  .foot-links { margin:10px 0 0; line-height:1.8; }
+  .foot-links a { color:var(--m700); font-weight:600; text-decoration:none; }
+  .foot-links.foot-tiktok { margin-top:0; }
+  .foot-links a:hover { text-decoration:underline; }
+
+  .brand, header nav a { white-space:nowrap; }
+  @media (max-width:380px) { .brand > span { display:none; } }
+  @media (max-width:760px) {
+    .special { grid-template-columns:1fr; }
+    .special .pic { min-height:0; height:270px; }
+    .special .pic svg { height:240px; margin-bottom:8px; }
+    .special .btn { width:100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition:none !important; } }
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="index.html">
+    <img class="logo" src="logo/sibei-matcha-mark.svg" alt="" width="36" height="36">
+    <span class="shop-name"></span>
+  </a>
+  <nav class="top-links">
+    <a class="toplink" href="index.html#menu">Menu</a>
+    <a class="toplink on" href="news.html" aria-current="page">News</a>
+    <a class="toplink icon-link" href="contact.html" aria-label="Contact Us" title="Contact Us"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A2.5 2.5 0 0 1 4 13.5v-8A2.5 2.5 0 0 1 6.5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="12" cy="9.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/></svg></a>
+    <a class="tt-top" id="tiktok-top" hidden target="_blank" rel="noopener" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <span class="eyebrow">What's new</span>
+    <h1>Sibei <em>news</em></h1>
+    <p>This month's special drink and the latest from our matcha bar.</p>
+  </section>
+
+  <div id="specials"></div>
+  <p class="nothing" id="nothing" hidden>Nothing new right now. Check back soon, or have a look at our menu.</p>
+
+  <section id="news-sec" aria-labelledby="news-title" hidden>
+    <h2 class="news-title" id="news-title">Latest news</h2>
+    <div class="news" id="news"></div>
+  </section>
+
+  <section class="order">
+    <div>
+      <h2>Ready to <em>order?</em></h2>
+      <p>Pick your drinks and pay online or on WhatsApp.</p>
+    </div>
+    <a class="btn" href="index.html#menu">See the menu →</a>
+  </section>
+</main>
+
+<footer>
+  <img class="foot-logo" src="logo/sibei-matcha-mark.svg" alt="" width="60" height="60">
+  <strong class="shop-name"></strong>
+  <p class="foot-links"><a href="contact.html">Contact Us</a> : <a id="foot-tel"></a> | <a id="foot-mail"></a></p>
+  <p class="foot-links foot-tiktok"><a id="tiktok" hidden target="_blank" rel="noopener"></a></p>
+</footer>
+
+<script src="news.js"></script>
+<script>
+// The drink of the month and the news are in news.js. Edit that file, not this one.
+// ===================== EDIT THIS SECTION =====================
+const SHOP_NAME     = "Sibei Matcha";
+const CURRENCY      = "$";
+const PHONE_DISPLAY = "+65 xxxxxxxx";     // shown in the footer
+const EMAIL         = "xxxxx@gmail.com";  // shown in the footer
+const TIKTOK_URL    = "https://www.tiktok.com/@tiktok_sale_sg";   // "" hides the TikTok links
+// =============================================================
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll(".shop-name").forEach(n => n.textContent = SHOP_NAME);
+document.title = "News · " + SHOP_NAME;
+$("foot-tel").textContent = PHONE_DISPLAY;
+if (!/x{3,}/i.test(PHONE_DISPLAY)) $("foot-tel").href = "tel:" + PHONE_DISPLAY.replace(/[^\d+]/g, "");
+$("foot-mail").textContent = EMAIL;
+if (!/x{3,}/i.test(EMAIL)) $("foot-mail").href = "mailto:" + EMAIL;
+addEventListener("scroll", () => $("topbar").classList.toggle("scrolled", scrollY > 8), { passive: true });
+if (TIKTOK_URL) {
+  ["tiktok", "tiktok-top"].forEach(id => { $(id).href = TIKTOK_URL; $(id).hidden = false; });
+  $("tiktok").textContent = "TikTok : " + ((TIKTOK_URL.match(/@[^/?#]+/) || [""])[0] || "Follow us");
+}
+
+let uid = 0;
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+// ---------- Drink drawings ----------
+function lum(hex) {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+}
+function layersOf(d) { return d.layers && d.layers.length ? d.layers : ["#6f9a3e"]; }
+function tintOf(d) { const L = layersOf(d); return L.find(c => lum(c) < 0.8) || L[0]; }
+
+// Small helpers for stable "random" details (same drink always looks the same)
+function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) {
+  return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// Lighten (amt > 0) or darken (amt < 0) a hex colour
+function shade(hex, amt) {
+  const n = parseInt(hex.replace("#", ""), 16), t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  const mix = v => Math.round(v + (t - v) * p);
+  return `rgb(${mix(n >> 16 & 255)},${mix(n >> 8 & 255)},${mix(n & 255)})`;
+}
+
+// Studio-style backdrop: soft wall, table edge, light spot behind the drink
+function studioBg(d) {
+  const t = tintOf(d);
+  return `radial-gradient(55% 50% at 50% 40%, rgba(255,255,255,.75), transparent 70%),
+    linear-gradient(to bottom, color-mix(in srgb, ${t} 9%, #f8f5ee) 0%, color-mix(in srgb, ${t} 14%, #eee8db) 63%,
+    color-mix(in srgb, ${t} 20%, #ddd3bf) 69%, color-mix(in srgb, ${t} 12%, #ebe4d4) 100%)`;
+}
+
+// Realistic iced drink in a glass
+function glassSVG(d) {
+  const layers = layersOf(d);
+  const id = "g" + (uid++);
+  const R = rng(hash(d.name));
+  const top = layers[0], tint = tintOf(d);
+
+  // Liquid colour layers (top to bottom) with soft blended edges
+  const Y0 = 30, Y1 = 152, L0 = 40, L1 = 143, n = layers.length, bl = n > 1 ? 7 : 0;
+  const off = y => Math.min(1, Math.max(0, (y - Y0) / (Y1 - Y0))).toFixed(3);
+  const stops = layers.map((c, i) => {
+    const a = L0 + (L1 - L0) * i / n, b = L0 + (L1 - L0) * (i + 1) / n;
+    return `<stop offset="${off(i ? a + bl : Y0)}" stop-color="${c}"/><stop offset="${off(i < n - 1 ? b - bl : Y1)}" stop-color="${c}"/>`;
+  }).join("");
+
+  // Condensation droplets on the outside of the glass
+  let drops = "";
+  for (let i = 0; i < 34; i++) {
+    const y = 48 + R() * 92, half = 34 - (y - 18) * 0.0625;
+    const x = 60 + (R() * 2 - 1) * (half - 3), r = 0.45 + R() * R() * 1.9;
+    drops += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(2)}" ry="${(r * 1.3).toFixed(2)}" fill="rgba(255,255,255,.28)" stroke="rgba(255,255,255,.55)" stroke-width=".3"/>`
+           + `<circle cx="${(x - r * .35).toFixed(1)}" cy="${(y - r * .45).toFixed(1)}" r="${(r * .32).toFixed(2)}" fill="#fff"/>`;
+  }
+
+  // Ice cubes: some poking out at the top, some deeper in the drink
+  const cube = (x, y, s, rot, o) => `<g transform="translate(${x} ${y}) rotate(${rot})" opacity="${o}">
+      <rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="2.6" fill="rgba(255,255,255,.3)" stroke="rgba(255,255,255,.85)" stroke-width=".7"/>
+      <rect x="${-s / 2 + 2.5}" y="${-s / 2 + 2.5}" width="${s - 6}" height="${s - 6}" rx="1.6" fill="rgba(255,255,255,.18)"/>
+      <path d="M${-s / 2 + 2} ${-s / 2 + 1.6}H${s / 2 - 3}" stroke="#fff" stroke-width="1" stroke-linecap="round"/>
+    </g>`;
+  const ice = cube(44, 41, 15, -12 + R() * 8, .95) + cube(63, 39, 14, 18 + R() * 8, .9) + cube(78, 43, 12, -6, .85);
+  const deepIce = cube(50, 62, 14, 24, .55) + cube(70, 70, 13, -18, .45) + cube(56, 84, 11, 8, .35);
+
+  const body = "M26 18L34 146A26 4.5 0 0 0 86 146L94 18Z";
+  const liquid = "M28.9 40A31.1 5.4 0 0 1 91.1 40L84.7 143A24.7 4.3 0 0 1 35.3 143Z";
+  const straw = (dx, w, color) => `<line x1="${75 + dx}" y1="-4" x2="${61 + dx}" y2="128" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+
+  return `<svg viewBox="0 0 120 160" aria-hidden="true">
+    <defs>
+      <clipPath id="${id}b"><path d="${body}"/></clipPath>
+      <clipPath id="${id}l"><path d="${liquid}"/></clipPath>
+      <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>
+      <linearGradient id="${id}h" x1="0" x2="1">
+        <stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".18" stop-color="#000" stop-opacity=".05"/>
+        <stop offset=".3" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".78" stop-color="#000" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".32"/>
+      </linearGradient>
+      <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${shade(top, -.15)}"/><stop offset="1" stop-color="${shade(top, .18)}"/>
+      </linearGradient>
+      <filter id="${id}m" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035 0.12" numOctaves="2" seed="${hash(d.name) % 97}"/>
+        <feDisplacementMap in="SourceGraphic" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>
+      <filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".7"/></filter>
+    </defs>
+
+    <ellipse cx="63" cy="148" rx="36" ry="5.5" fill="rgba(45,38,20,.3)" filter="url(#${id}f)"/>
+    <ellipse cx="80" cy="151" rx="22" ry="3.5" fill="${tint}" opacity=".35" filter="url(#${id}f)"/>
+
+    ${d.noStraw ? "" : straw(0, 7, "#2a3d1a") + straw(-1.8, 1.6, "rgba(255,255,255,.35)") + straw(2.6, 1.2, "rgba(0,0,0,.25)")}
+    <path d="${body}" fill="rgba(255,255,255,.22)"/>
+
+    <g clip-path="url(#${id}l)">
+      <rect x="6" y="${Y0}" width="108" height="${Y1 - Y0}" fill="url(#${id}v)" filter="url(#${id}m)"/>
+      ${deepIce}
+      ${d.noStraw ? "" : `<g opacity=".16">${straw(3, 7, "#2a3d1a")}</g>`}
+      <rect x="26" y="${Y0}" width="68" height="${Y1 - Y0}" fill="url(#${id}h)"/>
+    </g>
+
+    <ellipse cx="60" cy="40" rx="31.1" ry="5.4" fill="url(#${id}s)"/>
+    <ellipse cx="54" cy="39.4" rx="17" ry="2.2" fill="rgba(255,255,255,.22)"/>
+    <g clip-path="url(#${id}b)">${ice}</g>
+
+    <g clip-path="url(#${id}b)">
+      <rect x="20" y="40" width="80" height="110" fill="rgba(255,255,255,.07)"/>
+      ${drops}
+      <path d="M32 24L38.5 138" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round" filter="url(#${id}g)"/>
+      <path d="M41 26L45.5 134" stroke="rgba(255,255,255,.3)" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M88.5 24L83 138" stroke="rgba(255,255,255,.45)" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+
+    <ellipse cx="60" cy="144.6" rx="25.4" ry="3.8" fill="rgba(255,255,255,.28)" stroke="rgba(255,255,255,.6)" stroke-width=".7"/>
+    <path d="${body}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1"/>
+    <path d="${body}" fill="none" stroke="rgba(40,48,30,.16)" stroke-width=".6"/>
+    <path d="M26 18A34 6 0 0 1 94 18" fill="none" stroke="rgba(40,48,30,.22)" stroke-width=".8"/>
+    <path d="M26 18A34 6 0 0 0 94 18" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1.3"/>
+  </svg>`;
+}
+
+// Realistic hot matcha in a glazed ceramic bowl (chawan)
+function bowlSVG(d) {
+  const id = "b" + (uid++), c = layersOf(d)[0], seed = hash(d.name) % 97;
+  return `<svg class="bowl" viewBox="0 0 160 124" aria-hidden="true">
+    <defs>
+      <filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+      <filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+      <linearGradient id="${id}body" x1="0" x2="1">
+        <stop offset="0" stop-color="#191c15"/><stop offset=".26" stop-color="#4d5542"/><stop offset=".4" stop-color="#343b2d"/>
+        <stop offset=".8" stop-color="#22261c"/><stop offset="1" stop-color="#121410"/>
+      </linearGradient>
+      <linearGradient id="${id}glaze" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#b8ae8a" stop-opacity=".55"/><stop offset="1" stop-color="#8f8a6a" stop-opacity=".15"/>
+      </linearGradient>
+      <radialGradient id="${id}tea" cx=".42" cy=".38" r=".7">
+        <stop offset="0" stop-color="${shade(c, .32)}"/><stop offset=".6" stop-color="${shade(c, .08)}"/><stop offset="1" stop-color="${shade(c, -.32)}"/>
+      </radialGradient>
+      <filter id="${id}foam" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${seed}"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 .92  2.8 0 0 0 -1.35"/>
+        <feComposite in2="SourceGraphic" operator="in"/>
+      </filter>
+    </defs>
+
+    <ellipse cx="83" cy="114" rx="52" ry="6.5" fill="rgba(45,38,20,.35)" filter="url(#${id}f)"/>
+    <path d="M64 104Q80 111 96 104L95 111Q80 116 65 111Z" fill="#262a20"/>
+    <path d="M20 46Q22 94 60 106Q80 110 100 106Q138 94 140 46Z" fill="url(#${id}body)"/>
+    <path d="M20.5 52Q34 66 46 59Q58 70 72 61Q86 72 98 60Q112 69 124 58Q133 63 139.5 52L140 46H20Z" fill="url(#${id}glaze)"/>
+    <path d="M31 60Q34 86 55 98" stroke="rgba(255,255,255,.28)" stroke-width="5" stroke-linecap="round" fill="none" filter="url(#${id}g)"/>
+    <path d="M118 66Q114 84 102 94" stroke="rgba(255,255,255,.08)" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+    <ellipse cx="80" cy="46" rx="60" ry="14" fill="#6a6b58"/>
+    <path d="M20 46A60 14 0 0 0 140 46" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.1"/>
+    <ellipse cx="80" cy="46.6" rx="56.5" ry="12.6" fill="#1f2219"/>
+    <ellipse cx="80" cy="48" rx="54.5" ry="11.2" fill="url(#${id}tea)"/>
+    <ellipse cx="80" cy="48" rx="54.5" ry="11.2" fill="#fff" opacity=".55" filter="url(#${id}foam)"/>
+    <ellipse cx="68" cy="45" rx="22" ry="3.6" fill="rgba(255,255,255,.3)" filter="url(#${id}g)"/>
+
+    <g filter="url(#${id}s)" opacity=".75" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M66 36c-8-9 8-13 0-25"/><path d="M88 34c-8-9 8-13 0-25"/>
+    </g>
+  </svg>`;
+}
+
+// mini: true draws a small sample-size cup (used for the Test Drink)
+function drinkArt(d) {
+  if (d.hot) return bowlSVG(d);
+  const g = glassSVG(d);
+  if (!d.mini) return g;
+  return '<svg viewBox="0 0 120 160" aria-hidden="true">'
+    + g.replace('<svg viewBox="0 0 120 160" aria-hidden="true">', '<svg x="19" y="45" width="82" height="110" viewBox="0 0 120 160">')
+    + '</svg>';
+}
+
+
+// ---------- Drink of the month ----------
+const live = list => list.filter(isLive);
+const day = (iso, opts) => new Date(iso + "T00:00").toLocaleDateString("en-SG", opts);
+const specials = typeof SPECIALS === "undefined" ? [] : live(SPECIALS);
+const news = typeof NEWS === "undefined" ? [] : live(NEWS);
+
+specials.forEach(d => {
+  const box = el("section", "special"), pic = el("div", "pic"), txt = el("div", "txt"), meta = el("div", "meta");
+  pic.style.background = studioBg(d);
+  pic.innerHTML = drinkArt(d);
+  if (d.image) {                       // photo on top of the drawing; the drawing stays if there is no photo yet
+    const img = document.createElement("img");
+    img.alt = d.name; img.onerror = () => img.remove(); img.src = d.image;
+    pic.append(img);
+  }
+  meta.append(el("b", "", CURRENCY + Number(d.price).toFixed(2)));
+  if (d.until) meta.append(el("span", "", "Until " + day(d.until, { day: "numeric", month: "short" })));
+  txt.append(el("span", "label", "Drink of the month · " + new Date().toLocaleDateString("en-SG", { month: "long" })),
+    el("h2", "", d.name), el("p", "", d.desc || ""), meta);
+  if (d.soldOut) txt.append(el("p", "", "Sold out for now. Back soon."));
+  else {
+    const a = el("a", "btn", "Order now");
+    a.href = "index.html?add=" + encodeURIComponent(d.name);
+    txt.append(a);
+  }
+  box.append(pic, txt);
+  $("specials").append(box);
+});
+
+// ---------- News ----------
+news.forEach(n => {
+  const item = el("article", "item");
+  if (n.date) { const t = el("time", "", day(n.date, { day: "numeric", month: "long", year: "numeric" })); t.dateTime = n.date; item.append(t); }
+  item.append(el("h3", "", n.title), el("p", "", n.text || ""));
+  if (n.link) { const a = el("a", "btn ghost", n.button || "Read more"); a.href = n.link; item.append(a); }
+  $("news").append(item);
+});
+$("news-sec").hidden = !news.length;
+$("nothing").hidden = !!(specials.length || news.length);
+</script>
+</body>
+</html>

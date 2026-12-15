@@ -108,11 +108,9 @@
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px var(--pad) 48px; border-top:1px solid var(--line); max-width:1100px; margin:0 auto; }
   footer strong { font-family:"Fraunces",Georgia,serif; font-size:1.2rem; color:var(--m900); display:block; margin-bottom:6px; }
   [hidden] { display:none !important; }
-  .social { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; margin-top:12px; border-radius:50%;
-    background:var(--m900); color:#fff; transition:background .15s, transform .15s; }
-  .social:hover { background:var(--m700); transform:translateY(-2px); }
   .foot-links { margin:10px 0 0; line-height:1.8; }
   .foot-links a { color:var(--m700); font-weight:600; text-decoration:none; }
+  .foot-links.foot-tiktok { margin-top:0; }
   .foot-links a:hover { text-decoration:underline; }
 
   .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,150%); background:var(--m900); color:#fff; font-weight:600;
@@ -139,6 +137,7 @@
   </a>
   <nav class="top-links">
     <a class="toplink" href="index.html#menu">Menu</a>
+    <a class="toplink" href="news.html">News</a>
     <a class="toplink icon-link on" href="contact.html" aria-current="page" aria-label="Contact Us" title="Contact Us"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A2.5 2.5 0 0 1 4 13.5v-8A2.5 2.5 0 0 1 6.5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="12" cy="9.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/></svg></a>
     <a class="tt-top" id="tiktok-top" hidden target="_blank" rel="noopener" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
   </nav>
@@ -214,8 +213,8 @@
 <footer>
   <img class="foot-logo" src="logo/sibei-matcha-mark.svg" alt="" width="60" height="60">
   <strong class="shop-name"></strong>
-  <p class="foot-links"><a href="contact.html">Contact Us</a> · <a id="foot-tel"></a> · <a id="foot-mail"></a></p>
-  <a class="social" id="tiktok" hidden target="_blank" rel="noopener" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
+  <p class="foot-links"><a href="contact.html">Contact Us</a> : <a id="foot-tel"></a> | <a id="foot-mail"></a></p>
+  <p class="foot-links foot-tiktok"><a id="tiktok" hidden target="_blank" rel="noopener"></a></p>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -245,6 +244,7 @@ if (TIKTOK_URL) {
   ["tiktok", "tiktok-top", "tiktok-btn"].forEach(id => { $(id).href = TIKTOK_URL; $(id).hidden = false; });
   $("tiktok-card").hidden = false;
   const handle = (TIKTOK_URL.match(/@[^/?#]+/) || [""])[0];      // e.g. "@tiktok_sale_sg"
+  $("tiktok").textContent = "TikTok : " + (handle || "Follow us");
   $("tiktok-handle").textContent = handle || "TikTok";
 }
 
