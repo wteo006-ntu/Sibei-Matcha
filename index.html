@@ -109,13 +109,13 @@
   .chip:hover { border-color:var(--m300); }
   .chip.active { background:var(--m900); border-color:var(--m900); color:#fff; }
 
-  .grid { max-width:1100px; margin:24px auto 0; padding:0 var(--pad) 48px;
+  .grid { max-width:1100px; margin:24px auto 0; padding:0 var(--pad) 28px;
     display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px; }
   #lists { display:flex; flex-direction:column; }
   #menu.searching #bundle-sec { order:1; }        /* when searching, single drinks come first */
   #lists h3.sec { max-width:1100px; margin:28px auto -6px; padding:0 var(--pad); font-size:1.15rem; font-weight:700; color:var(--m900); }
   #lists h3.sec small { margin-left:8px; font-size:.88rem; font-weight:500; color:var(--muted); }
-  .grid.bundles { grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); padding-bottom:20px; }
+  .grid.bundles { grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); }
   .art.multi { display:grid; padding:0; gap:2px; place-items:stretch; background:var(--card); }
   .art.multi .cell { position:relative; overflow:hidden; display:grid; place-items:end center; min-height:0; }
   .art.multi .cell svg { height:100%; max-width:100%; }
@@ -283,7 +283,7 @@
   .note .ln { display:block; }
   #pay-note.steps { text-align:left; }
   #pay-note.steps .ln { padding-left:1.1em; text-indent:-1.1em; }
-  .disclaimer { max-width:1100px; margin:-24px auto 32px; padding:0 var(--pad); text-align:center; font-size:.8rem; color:var(--muted); }
+  .disclaimer { max-width:1100px; margin:0 auto 32px; padding:0 var(--pad); text-align:center; font-size:.8rem; color:var(--muted); }
   /* Bundles in the checkout, and the "choose your drinks" window */
   .edit-item { border:1.5px solid var(--line); background:#fff; color:var(--m700); font-size:.78rem; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer; }
   .edit-item:hover { background:var(--m100); }
@@ -308,8 +308,16 @@
   .callout b { display:block; margin-bottom:2px; }
 
   @media (max-width:760px) {
-    .hero { grid-template-columns:1fr; }
-    .hero-art { display:none; }
+    /* phones: drink picture on the left, shop name on the right, the rest underneath */
+    .hero { grid-template-columns:clamp(112px,40vw,260px) minmax(0,1fr); gap:0 clamp(12px,4vw,28px); }
+    .hero-text { display:contents; }
+    .hero-text > * { grid-column:1 / -1; justify-self:start; }
+    .hero .hero-art { grid-column:1; grid-row:2; margin:16px 0 18px; }
+    .hero .hero-text h1 { grid-column:2; grid-row:2; margin:16px 0 18px; font-size:clamp(2.5rem,14vw,5.4rem); }
+    .hero p { max-width:46ch; margin-bottom:22px; }
+    .hero-art .blob { box-shadow:0 0 0 6px var(--m100), 0 0 0 7px var(--m300), 0 14px 28px rgba(31,46,20,.16); }
+    .hero-art .photo { box-shadow:none; }
+    .d1 { width:13px; height:13px; top:9%; right:9%; } .d2 { width:8px; height:8px; }
     .band { margin-top:36px; }
     .menu-head { padding-top:40px; }
     .menu-head h2, .search { flex:1 0 100%; }
@@ -338,7 +346,7 @@
 </header>
 
 <section class="hero" id="top">
-  <div>
+  <div class="hero-text">
     <span class="eyebrow" id="eyebrow"></span>
     <h1 id="hero-title"></h1>
     <p id="tagline"></p>
