@@ -277,6 +277,7 @@
   .addr-status, .field-err { margin:-8px 0 0; font-size:.8rem; font-weight:600; color:var(--muted); }
   .addr-status.ok { color:var(--m700); }
   #feepay-hint { font-size:.75rem; }
+  .addr-status.unpaid { color:#b3261e; }   /* delivery fee not included in the payment */
   .time-hint { margin:-8px 0 0; font-size:.8rem; font-weight:600; color:var(--muted); }
   .time-hint.err { color:#b3261e; }
   .field-err { color:#b3261e; }
@@ -1461,6 +1462,8 @@ function showTotals() {
   const total = cartTotal() + (del && !later && fee ? fee / 100 : 0);
   $("fee-row").hidden = !del;
   $("total-label").textContent = later ? "Total (without delivery)" : "Total";
+  $("feepay-hint").classList.toggle("unpaid", later);
+  $("fee-status").classList.toggle("unpaid", later && fee != null);
   $("feepay-hint").textContent = later
     ? "Pay for drinks now, confirm delivery fee on WhatsApp."
     : "Delivery fee is included in the total.";
@@ -1671,7 +1674,7 @@ function updateFul() {
 
 // "Include delivery fee in this payment" tick box at checkout: ticked = pay it now, not ticked = pay it later
 function feeLater() { return !$("feenow").checked; }
-$("feenow").addEventListener("change", () => showTotals());
+$("feenow").addEventListener("change", () => showFee());
 
 // Delivery fee for the postal code typed in, worked out by the payment helper from the distance
 // Bike fee in the daytime; car fee late at night and for bigger orders (all set in worker.js).
@@ -1690,10 +1693,11 @@ function showFee() {
   if (deliveryFee() != null) {
     const { bike, car, bikeFrom, bikeTo } = quote.fees, hour = t => fmtTime(toMin(t)).replace(":00", "");
     const night = `${hour(bikeTo)} to ${hour(bikeFrom)}`;
-    setFeeStatus(bike === car ? `✓ Delivery fee: ${money(bike / 100)}`
+    const text = (bike === car ? `✓ Delivery fee: ${money(bike / 100)}`
       : bigOrder() ? `✓ Delivery fee: ${money(car / 100)} (by car, for more than ${quote.fees.bikeMaxDrinks} drinks)`
       : lateNight($("ctime").value) ? `✓ Late-night delivery fee (${night}): ${money(car / 100)}`
-      : `✓ Delivery fee: ${money(bike / 100)} (${money(car / 100)} from ${night})`, true);
+      : `✓ Delivery fee: ${money(bike / 100)} (${money(car / 100)} from ${night})`);
+    setFeeStatus(feeLater() ? text.replace("✓ ", "") : text, true);      // no tick when the fee isn't paid now
   }
   showTotals();
 }
