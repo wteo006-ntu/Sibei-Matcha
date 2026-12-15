@@ -473,7 +473,7 @@
     </div>
     <ul class="items" id="items"></ul>
     <div class="fee-row" id="fee-row" hidden><span>Delivery fee</span><span id="fee"></span></div>
-    <div class="total"><span>Total</span><span id="total"></span></div>
+    <div class="total"><span id="total-label">Total</span><span id="total"></span></div>
     <label>Your name<input id="cname" required autocomplete="name" placeholder="e.g. Alex"></label>
     <label>Mobile number<input id="cphone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 9123 4567"></label>
     <p class="field-err" id="phone-err" hidden>Enter an 8-digit Singapore mobile number starting with 8 or 9, e.g. 9123 4567.</p>
@@ -489,6 +489,13 @@
       <p class="addr-status fee-status" id="fee-status" role="status" hidden></p>
       <label>Address<input id="caddr" autocomplete="street-address" placeholder="Block, street, building"></label>
       <label>Unit number (optional)<input id="cunit" placeholder="e.g. #05-12"></label>
+      <fieldset><legend>Delivery fee</legend>
+        <div class="seg">
+          <label><input type="radio" name="feepay" value="now" checked><span>Pay now</span></label>
+          <label><input type="radio" name="feepay" value="later"><span>Pay later</span></label>
+        </div>
+      </fieldset>
+      <p class="addr-status" id="feepay-hint"></p>
     </div>
     <div class="two">
       <label><span id="date-label">Pickup date</span><input id="cdate" type="date" required></label>
@@ -582,7 +589,7 @@ const TAG_COLORS = {
   "test":       ["#8b8f84", "#ffffff", ""],    // grey
 };
 
-// Pickup / delivery at checkout. The delivery fees are in worker.js (DELIVERY_FEES), not here.
+// Pickup / delivery at checkout. The delivery fees are in worker.js (DELIVERY_RATES), not here.
 const DELIVERY         = true;      // false = pickup only
 const OPEN_TIME        = "00:00";   // earliest time customers can choose (24-hour clock); "00:00" = any time
 const CLOSE_TIME       = "23:59";   // latest time customers can choose
@@ -1449,9 +1456,15 @@ function fillCheckout() {
 // Delivery fee line, total and the amount on the Pay button
 function showTotals() {
   const del = fulfilment() === "delivery", fee = deliveryFee();
-  const total = cartTotal() + (del && fee ? fee / 100 : 0);
+  const later = del && feeLater();
+  const total = cartTotal() + (del && !later && fee ? fee / 100 : 0);
   $("fee-row").hidden = !del;
-  $("fee").textContent = fee != null ? money(fee / 100)
+  $("total-label").textContent = later ? "Total (without delivery)" : "Total";
+  $("feepay-hint").textContent = later
+    ? "Pay for your drinks now. We'll confirm the delivery fee with you on WhatsApp before we deliver."
+    : "The delivery fee is added to your total.";
+  $("fee").textContent = later ? (fee != null ? `Pay later (about ${money(fee / 100)})` : "Pay later")
+    : fee != null ? money(fee / 100)
     : quote.state === "loading" ? "Working it out…"
     : quote.state === "error" || !WORKER ? "To be confirmed" : "Enter your postal code";
   $("total").textContent = money(total);
@@ -1511,7 +1524,10 @@ function collectOrder() {
     unit: $("cunit").value.trim(),
     time: whenText(),                                     // e.g. "Pickup: Tue, 16 Dec, 3:00 PM"
     address: fulfilment() === "delivery" ? addressText() : "",
-    deliveryFee: fulfilment() === "delivery" ? deliveryFee() : null,   // in cents; the payment helper checks it
+    // in cents; the payment helper checks it. null = not included (pay later, or not known)
+    deliveryFee: fulfilment() === "delivery" && !feeLater() ? deliveryFee() : null,
+    feeLater: fulfilment() === "delivery" && feeLater(),
+    feeEstimate: fulfilment() === "delivery" ? deliveryFee() : null,
     notes: $("cnotes").value.trim(),
   };
 }
@@ -1530,8 +1546,9 @@ function whatsappMessage(o, paidTotal) {
     (i.drinks || []).forEach(x => { msg += `   - ${x.qty} x ${x.name}${sw(x)}\n`; });
   });
   const feeUnknown = o.fulfilment === "delivery" && o.deliveryFee == null;
-  if (o.fulfilment === "delivery") msg += `• Delivery fee: ${feeUnknown ? "to be confirmed" : money(o.deliveryFee / 100)}\n`;
-  msg += `Total${feeUnknown && paidTotal == null ? " (without delivery)" : ""}: ${money(paidTotal != null ? paidTotal : orderTotal(o))}\n`;
+  if (o.fulfilment === "delivery") msg += `• Delivery fee: ${!feeUnknown ? money(o.deliveryFee / 100)
+    : (o.feeLater ? "NOT PAID YET, to be confirmed" : "to be confirmed") + (o.feeEstimate ? ` (about ${money(o.feeEstimate / 100)})` : "")}\n`;
+  msg += `Total${feeUnknown && (o.feeLater || paidTotal == null) ? " (without delivery)" : ""}: ${money(paidTotal != null ? paidTotal : orderTotal(o))}\n`;
   msg += paidTotal != null ? "✅ PAID online (Stripe)\n\n" : "\n";
   if (o.name)      msg += `Name: ${o.name}\n`;
   if (o.phone)     msg += `Mobile: ${o.phone}\n`;
@@ -1651,6 +1668,10 @@ function updateFul() {
   showTotals();
 }
 
+// "Delivery fee: Pay now / Pay later" at checkout
+function feeLater() { return document.querySelector('input[name="feepay"]:checked').value === "later"; }
+document.querySelectorAll('input[name="feepay"]').forEach(r => r.addEventListener("change", () => showTotals()));
+
 // Delivery fee for the postal code typed in, worked out by the payment helper from the distance
 // Daytime = bike fee, late night = car fee (the hours and fees are set in worker.js).
 const quote = { postal: "", state: "", fees: null };     // state: "" | "loading" | "ok" | "error"
@@ -1681,7 +1702,7 @@ async function getQuote(again) {
   if (!again && quote.postal === code && quote.state !== "error") return;
   Object.assign(quote, { postal: code, state: "loading", fees: null });
   setFeeStatus("Working out the delivery fee…"); showTotals();
-  let state = "error", fees = null, text = "We couldn't work out the delivery fee. Please try again in a moment.";
+  let state = "error", fees = null, text = "We couldn't work out the delivery fee. Try again in a moment, or choose Pay later for the delivery fee.";
   try {
     const res = await fetch(`${WORKER}/delivery?code=${code}`);
     const data = await res.json().catch(() => ({}));
@@ -1779,7 +1800,8 @@ function readPaidOrder() {
 function showPaidNotice(po, reminder) {
   showNotice(
     reminder ? "Your order isn't sent yet" : "Payment received 🎉",
-    `Thank you${po.order.name ? ", " + po.order.name : ""}! Order ${po.order.ref}: ${money(po.paid)} paid.`,
+    `Thank you${po.order.name ? ", " + po.order.name : ""}! Order ${po.order.ref}: ${money(po.paid)} paid.`
+      + (po.order.feeLater ? " The delivery fee isn't included. We'll confirm it with you on WhatsApp." : ""),
     "Send order on WhatsApp",
     () => {
       openWhatsApp(po.order, po.paid);
@@ -1809,6 +1831,7 @@ async function payWithStripe(o) {
     const data = await res.json().catch(() => ({}));
     if (res.status === 409) feeChanged = true;
     if (!res.ok || !data.url) throw new Error(data.error || "Online payment couldn't start.");
+    if (o.feeLater && !data.feeLater) throw new Error("Paying the delivery fee later isn't available right now.");
     location.href = data.url;            // go to Stripe's secure payment page
   } catch (err) {
     const msg = err instanceof TypeError ? "Couldn't reach the payment service." : err.message;
@@ -1824,7 +1847,7 @@ $("orderform").onsubmit = e => {
   const o = collectOrder();
   const choice = e.submitter ? e.submitter.id : (PAY_ONLINE ? "pay-btn" : "wa-btn");
   // Delivery: the fee must be known before paying. If it can't be worked out, WhatsApp orders still go through.
-  if (o.fulfilment === "delivery" && o.deliveryFee == null && WORKER && (choice === "pay-btn" || quote.state === "loading")) {
+  if (o.fulfilment === "delivery" && o.deliveryFee == null && !o.feeLater && WORKER && (choice === "pay-btn" || quote.state === "loading")) {
     if (quote.state !== "loading") getQuote(true);
     $("fee-status").scrollIntoView({ block: "center", behavior: "smooth" });
     return;
@@ -1870,6 +1893,7 @@ async function handlePaymentReturn() {
       $("cnotes").value = o.notes || "";
       const ful = document.querySelector(`input[name="ful"][value="${o.fulfilment}"]`);
       if (ful) ful.checked = true;
+      document.querySelector(`input[name="feepay"][value="${o.feeLater ? "later" : "now"}"]`).checked = true;
       updateFul();
       $("cpostal").value = o.postal || ""; $("caddr").value = o.street || ""; $("cunit").value = o.unit || "";
       if (o.fulfilment === "delivery") getQuote();
