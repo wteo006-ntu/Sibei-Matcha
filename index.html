@@ -248,6 +248,9 @@
   .items .nm { flex:1; font-weight:600; }
   .items .nm small { display:block; color:var(--muted); font-weight:500; }
   .items .amt { font-weight:700; }
+  .fee-row { display:flex; justify-content:space-between; gap:12px; padding-top:14px; border-top:1px dashed var(--line); font-size:.95rem; color:var(--muted); }
+  .fee-row[hidden] { display:none; }
+  .fee-row:not([hidden]) + .total { border-top:0; padding-top:0; }
   .total { display:flex; justify-content:space-between; padding-top:14px; border-top:1px dashed var(--line); font-weight:700; font-size:1.1rem; }
   .sheet label, legend { display:flex; flex-direction:column; gap:6px; font-size:.82rem; font-weight:700; color:var(--muted); }
   input, textarea { font:inherit; font-weight:500; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px;
@@ -469,6 +472,7 @@
       <button type="button" class="x" id="close" aria-label="Close">✕</button>
     </div>
     <ul class="items" id="items"></ul>
+    <div class="fee-row" id="fee-row" hidden><span>Delivery fee</span><span id="fee"></span></div>
     <div class="total"><span>Total</span><span id="total"></span></div>
     <label>Your name<input id="cname" required autocomplete="name" placeholder="e.g. Alex"></label>
     <label>Mobile number<input id="cphone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="e.g. 9123 4567"></label>
@@ -482,6 +486,7 @@
     <div class="addr-box" id="addr-box" hidden>
       <label>Postal code<input id="cpostal" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="e.g. 238823"></label>
       <p class="addr-status" id="addr-status" hidden></p>
+      <p class="addr-status fee-status" id="fee-status" role="status" hidden></p>
       <label>Address<input id="caddr" autocomplete="street-address" placeholder="Block, street, building"></label>
       <label>Unit number (optional)<input id="cunit" placeholder="e.g. #05-12"></label>
     </div>
@@ -577,7 +582,7 @@ const TAG_COLORS = {
   "test":       ["#8b8f84", "#ffffff", ""],    // grey
 };
 
-// Pickup / delivery at checkout
+// Pickup / delivery at checkout. The delivery fees are in worker.js (DELIVERY_FEES), not here.
 const DELIVERY         = true;      // false = pickup only
 const OPEN_TIME        = "00:00";   // earliest time customers can choose (24-hour clock); "00:00" = any time
 const CLOSE_TIME       = "23:59";   // latest time customers can choose
@@ -1387,7 +1392,6 @@ const dlg = $("dlg");
 function fillCheckout() {
   const items = $("items");
   items.innerHTML = "";
-  const total = cartTotal();
   const removeBtn = (name, onClick) => {
     const rm = el("button", "del-item");
     rm.type = "button";
@@ -1440,6 +1444,16 @@ function fillCheckout() {
     if (SWEETNESS.length && l.d.sweetness !== false) li.append(sweetPicker(l.qty, idx, l.d.name));
     items.appendChild(li);
   });
+  showTotals();
+}
+// Delivery fee line, total and the amount on the Pay button
+function showTotals() {
+  const del = fulfilment() === "delivery", fee = deliveryFee();
+  const total = cartTotal() + (del && fee ? fee / 100 : 0);
+  $("fee-row").hidden = !del;
+  $("fee").textContent = fee != null ? money(fee / 100)
+    : quote.state === "loading" ? "Working it out…"
+    : quote.state === "error" || !WORKER ? "To be confirmed" : "Enter your postal code";
   $("total").textContent = money(total);
   if ($("pay-total")) $("pay-total").textContent = "· " + money(total);
 }
@@ -1497,12 +1511,13 @@ function collectOrder() {
     unit: $("cunit").value.trim(),
     time: whenText(),                                     // e.g. "Pickup: Tue, 16 Dec, 3:00 PM"
     address: fulfilment() === "delivery" ? addressText() : "",
+    deliveryFee: fulfilment() === "delivery" ? deliveryFee() : null,   // in cents; the payment helper checks it
     notes: $("cnotes").value.trim(),
   };
 }
 
 const itemPrice = i => { const x = i.drinks ? bundleByName[i.name] : byName[i.name]; return x ? x.price * i.qty : null; };
-function orderTotal(o) { return o.items.reduce((s, i) => s + (itemPrice(i) || 0), 0); }
+function orderTotal(o) { return o.items.reduce((s, i) => s + (itemPrice(i) || 0), 0) + (o.deliveryFee || 0) / 100; }
 
 // paidTotal: amount paid online (in dollars), or null if not paid yet
 function whatsappMessage(o, paidTotal) {
@@ -1514,7 +1529,9 @@ function whatsappMessage(o, paidTotal) {
     msg += `• ${i.qty} x ${i.name}${cost != null ? ` (${money(cost)})` : ""}${sw(i)}\n`;
     (i.drinks || []).forEach(x => { msg += `   - ${x.qty} x ${x.name}${sw(x)}\n`; });
   });
-  msg += `Total: ${money(paidTotal != null ? paidTotal : orderTotal(o))}\n`;
+  const feeUnknown = o.fulfilment === "delivery" && o.deliveryFee == null;
+  if (o.fulfilment === "delivery") msg += `• Delivery fee: ${feeUnknown ? "to be confirmed" : money(o.deliveryFee / 100)}\n`;
+  msg += `Total${feeUnknown && paidTotal == null ? " (without delivery)" : ""}: ${money(paidTotal != null ? paidTotal : orderTotal(o))}\n`;
   msg += paidTotal != null ? "✅ PAID online (Stripe)\n\n" : "\n";
   if (o.name)      msg += `Name: ${o.name}\n`;
   if (o.phone)     msg += `Mobile: ${o.phone}\n`;
@@ -1623,12 +1640,59 @@ function checkTime() {
 }
 $("ctime").addEventListener("input", checkTime);
 $("ctime").addEventListener("change", checkTime);
+["input", "change"].forEach(t => $("ctime").addEventListener(t, () => showFee()));   // day or late-night fee
 function updateFul() {
   const del = fulfilment() === "delivery";
   $("addr-box").hidden = !del;
   $("cpostal").required = $("caddr").required = del;
   $("date-label").textContent = del ? "Delivery date" : "Pickup date";
   $("time-label").textContent = del ? "Delivery time" : "Pickup time";
+  if (del) getQuote();
+  showTotals();
+}
+
+// Delivery fee for the postal code typed in, worked out by the payment helper from the distance
+// Daytime = bike fee, late night = car fee (the hours and fees are set in worker.js).
+const quote = { postal: "", state: "", fees: null };     // state: "" | "loading" | "ok" | "error"
+const byCar = t => !!t && (t < quote.fees.bikeFrom || t > quote.fees.bikeTo);
+function deliveryFee() {                                 // in cents, or null if not known (yet)
+  if (quote.state !== "ok" || quote.postal !== $("cpostal").value) return null;
+  return byCar($("ctime").value) ? quote.fees.car : quote.fees.bike;
+}
+// Text under the postal code; also called when the delivery time changes
+function showFee() {
+  if (quote.state === "ok") {
+    const { bike, car, bikeFrom, bikeTo } = quote.fees, hour = t => fmtTime(toMin(t)).replace(":00", "");
+    const night = `${hour(bikeTo)} to ${hour(bikeFrom)}`;
+    setFeeStatus(bike === car ? `✓ Delivery fee: ${money(bike / 100)}`
+      : byCar($("ctime").value) ? `✓ Late-night delivery fee (${night}): ${money(car / 100)}`
+      : `✓ Delivery fee: ${money(bike / 100)} (${money(car / 100)} from ${night})`, true);
+  }
+  showTotals();
+}
+function setFeeStatus(text, ok) {
+  const s = $("fee-status");
+  s.textContent = text; s.hidden = !text; s.classList.toggle("ok", !!ok);
+}
+async function getQuote(again) {
+  const code = $("cpostal").value;
+  if (code.length !== 6) { quote.postal = quote.state = ""; setFeeStatus(""); return showTotals(); }
+  if (!WORKER) { setFeeStatus("We'll tell you the delivery fee on WhatsApp."); return showTotals(); }
+  if (!again && quote.postal === code && quote.state !== "error") return;
+  Object.assign(quote, { postal: code, state: "loading", fees: null });
+  setFeeStatus("Working out the delivery fee…"); showTotals();
+  let state = "error", fees = null, text = "We couldn't work out the delivery fee. Please try again in a moment.";
+  try {
+    const res = await fetch(`${WORKER}/delivery?code=${code}`);
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && Number.isInteger(data.bike) && Number.isInteger(data.car)) { state = "ok"; fees = data; }
+    else if (res.status === 404 && data.error === "Postal code not found.") text = "We couldn't find that postal code, so we can't work out the delivery fee. Please check it.";
+    else if (res.status === 501 || res.status === 422) text = data.error;
+  } catch (_) {}
+  if (quote.postal !== code) return;                     // the postal code was changed meanwhile
+  Object.assign(quote, { state, fees });
+  if (state !== "ok") setFeeStatus(text);
+  showFee();
 }
 function whenText() {
   if (!$("cdate").value || !$("ctime").value) return "";
@@ -1654,6 +1718,7 @@ $("cpostal").addEventListener("input", () => {
   box.value = v;
   box.setCustomValidity(!v || v.length === 6 ? "" : "Singapore postal codes have 6 digits.");
   if (v.length === 6) lookupPostal(v); else { postalReq++; setAddrStatus(""); }
+  getQuote();
 });
 async function lookupPostal(code) {
   if (!WORKER) return;
@@ -1731,6 +1796,7 @@ function showPaidNotice(po, reminder) {
 
 async function payWithStripe(o) {
   const btn = $("pay-btn"), label = btn.innerHTML;
+  let feeChanged = false;
   btn.disabled = true;
   btn.textContent = "Opening secure payment…";
   try {
@@ -1741,13 +1807,15 @@ async function payWithStripe(o) {
       body: JSON.stringify(o),
     });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 409) feeChanged = true;
     if (!res.ok || !data.url) throw new Error(data.error || "Online payment couldn't start.");
     location.href = data.url;            // go to Stripe's secure payment page
   } catch (err) {
     const msg = err instanceof TypeError ? "Couldn't reach the payment service." : err.message;
-    alert(msg + (ALLOW_PAY_LATER ? " Please try again, or order on WhatsApp and pay later." : " Please try again."));
+    alert(feeChanged ? msg : msg + (ALLOW_PAY_LATER ? " Please try again, or order on WhatsApp and pay later." : " Please try again."));
     btn.disabled = false;
     btn.innerHTML = label;
+    if (feeChanged) getQuote(true);
   }
 }
 
@@ -1755,6 +1823,12 @@ $("orderform").onsubmit = e => {
   e.preventDefault();
   const o = collectOrder();
   const choice = e.submitter ? e.submitter.id : (PAY_ONLINE ? "pay-btn" : "wa-btn");
+  // Delivery: the fee must be known before paying. If it can't be worked out, WhatsApp orders still go through.
+  if (o.fulfilment === "delivery" && o.deliveryFee == null && WORKER && (choice === "pay-btn" || quote.state === "loading")) {
+    if (quote.state !== "loading") getQuote(true);
+    $("fee-status").scrollIntoView({ block: "center", behavior: "smooth" });
+    return;
+  }
   if (choice === "pay-btn") { payWithStripe(o); return; }
 
   openWhatsApp(o, null);
@@ -1798,10 +1872,11 @@ async function handlePaymentReturn() {
       if (ful) ful.checked = true;
       updateFul();
       $("cpostal").value = o.postal || ""; $("caddr").value = o.street || ""; $("cunit").value = o.unit || "";
+      if (o.fulfilment === "delivery") getQuote();
       $("cdate").value = o.date || "";
       setupDates();
       $("ctime").value = o.slot || "";
-      checkTime();
+      checkTime(); showFee();
     }
     showNotice("Payment cancelled", "No money was taken. Your drinks are still in your order whenever you're ready.", "Back to checkout", () => { notice.close(); $("checkout").click(); });
     return;
