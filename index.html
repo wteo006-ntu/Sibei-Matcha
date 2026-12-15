@@ -1451,7 +1451,7 @@ function fillCheckout() {
     if (SWEETNESS.length && l.d.sweetness !== false) li.append(sweetPicker(l.qty, idx, l.d.name));
     items.appendChild(li);
   });
-  showTotals();
+  showFee();
 }
 // Delivery fee line, total and the amount on the Pay button
 function showTotals() {
@@ -1673,20 +1673,25 @@ function feeLater() { return document.querySelector('input[name="feepay"]:checke
 document.querySelectorAll('input[name="feepay"]').forEach(r => r.addEventListener("change", () => showTotals()));
 
 // Delivery fee for the postal code typed in, worked out by the payment helper from the distance
-// Daytime = bike fee, late night = car fee (the hours and fees are set in worker.js).
+// Bike fee in the daytime; car fee late at night and for bigger orders (all set in worker.js).
 const quote = { postal: "", state: "", fees: null };     // state: "" | "loading" | "ok" | "error"
-const byCar = t => !!t && (t < quote.fees.bikeFrom || t > quote.fees.bikeTo);
+const cupsInCart = () => cartLines().reduce((n, l) => n + l.qty, 0)
+  + bundleCart.reduce((n, x) => n + Object.values(x.picks).reduce((a, q) => a + q, 0), 0);
+const bigOrder = () => cupsInCart() > quote.fees.bikeMaxDrinks;
+const lateNight = t => !!t && (t < quote.fees.bikeFrom || t > quote.fees.bikeTo);
+const byCar = t => bigOrder() || lateNight(t);
 function deliveryFee() {                                 // in cents, or null if not known (yet)
   if (quote.state !== "ok" || quote.postal !== $("cpostal").value) return null;
   return byCar($("ctime").value) ? quote.fees.car : quote.fees.bike;
 }
-// Text under the postal code; also called when the delivery time changes
+// Text under the postal code; also called when the delivery time or the number of drinks changes
 function showFee() {
-  if (quote.state === "ok") {
+  if (deliveryFee() != null) {
     const { bike, car, bikeFrom, bikeTo } = quote.fees, hour = t => fmtTime(toMin(t)).replace(":00", "");
     const night = `${hour(bikeTo)} to ${hour(bikeFrom)}`;
     setFeeStatus(bike === car ? `✓ Delivery fee: ${money(bike / 100)}`
-      : byCar($("ctime").value) ? `✓ Late-night delivery fee (${night}): ${money(car / 100)}`
+      : bigOrder() ? `✓ Delivery fee: ${money(car / 100)} (by car, for more than ${quote.fees.bikeMaxDrinks} drinks)`
+      : lateNight($("ctime").value) ? `✓ Late-night delivery fee (${night}): ${money(car / 100)}`
       : `✓ Delivery fee: ${money(bike / 100)} (${money(car / 100)} from ${night})`, true);
   }
   showTotals();
