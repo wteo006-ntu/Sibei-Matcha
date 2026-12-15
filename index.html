@@ -267,10 +267,16 @@
   .seg span { display:block; text-align:center; padding:10px; border-radius:999px; font-weight:700; color:var(--m700); cursor:pointer; }
   .seg input:checked + span { background:#fff; color:var(--m900); box-shadow:0 1px 6px rgba(31,46,20,.12); }
   .seg input:focus-visible + span { outline:2px solid var(--m500); }
+  .sheet .tick { flex-direction:row; align-items:center; gap:12px; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px;
+    background:#fff; color:var(--ink); font-size:.92rem; cursor:pointer; }
+  .tick input { flex:none; width:22px; height:22px; margin:0; padding:0; accent-color:var(--m700); cursor:pointer; }
+  .tick:has(input:checked) { border-color:var(--m500); }
+  .tick input:focus-visible { outline:2px solid var(--m500); outline-offset:2px; }
   .addr-box { display:flex; flex-direction:column; gap:16px; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .addr-status, .field-err { margin:-8px 0 0; font-size:.8rem; font-weight:600; color:var(--muted); }
   .addr-status.ok { color:var(--m700); }
+  #feepay-hint { font-size:.75rem; }
   .time-hint { margin:-8px 0 0; font-size:.8rem; font-weight:600; color:var(--muted); }
   .time-hint.err { color:#b3261e; }
   .field-err { color:#b3261e; }
@@ -486,16 +492,11 @@
     <div class="addr-box" id="addr-box" hidden>
       <label>Postal code<input id="cpostal" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="e.g. 238823"></label>
       <p class="addr-status" id="addr-status" hidden></p>
-      <p class="addr-status fee-status" id="fee-status" role="status" hidden></p>
       <label>Address<input id="caddr" autocomplete="street-address" placeholder="Block, street, building"></label>
       <label>Unit number (optional)<input id="cunit" placeholder="e.g. #05-12"></label>
-      <fieldset><legend>Delivery fee</legend>
-        <div class="seg">
-          <label><input type="radio" name="feepay" value="now" checked><span>Pay now</span></label>
-          <label><input type="radio" name="feepay" value="later"><span>Pay later</span></label>
-        </div>
-      </fieldset>
+      <label class="tick"><input type="checkbox" id="feenow" checked aria-describedby="feepay-hint"><span>Include delivery fee in this payment</span></label>
       <p class="addr-status" id="feepay-hint"></p>
+      <p class="addr-status fee-status" id="fee-status" role="status" hidden></p>
     </div>
     <div class="two">
       <label><span id="date-label">Pickup date</span><input id="cdate" type="date" required></label>
@@ -1461,8 +1462,8 @@ function showTotals() {
   $("fee-row").hidden = !del;
   $("total-label").textContent = later ? "Total (without delivery)" : "Total";
   $("feepay-hint").textContent = later
-    ? "Pay for your drinks now. We'll confirm the delivery fee with you on WhatsApp before we deliver."
-    : "The delivery fee is added to your total.";
+    ? "Pay for drinks now, confirm delivery fee on WhatsApp."
+    : "Delivery fee is included in the total.";
   $("fee").textContent = later ? (fee != null ? `Pay later (about ${money(fee / 100)})` : "Pay later")
     : fee != null ? money(fee / 100)
     : quote.state === "loading" ? "Working it out…"
@@ -1668,9 +1669,9 @@ function updateFul() {
   showTotals();
 }
 
-// "Delivery fee: Pay now / Pay later" at checkout
-function feeLater() { return document.querySelector('input[name="feepay"]:checked').value === "later"; }
-document.querySelectorAll('input[name="feepay"]').forEach(r => r.addEventListener("change", () => showTotals()));
+// "Include delivery fee in this payment" tick box at checkout: ticked = pay it now, not ticked = pay it later
+function feeLater() { return !$("feenow").checked; }
+$("feenow").addEventListener("change", () => showTotals());
 
 // Delivery fee for the postal code typed in, worked out by the payment helper from the distance
 // Bike fee in the daytime; car fee late at night and for bigger orders (all set in worker.js).
@@ -1684,7 +1685,7 @@ function deliveryFee() {                                 // in cents, or null if
   if (quote.state !== "ok" || quote.postal !== $("cpostal").value) return null;
   return byCar($("ctime").value) ? quote.fees.car : quote.fees.bike;
 }
-// Text under the postal code; also called when the delivery time or the number of drinks changes
+// Text under the delivery fee tick box; also called when the delivery time or the number of drinks changes
 function showFee() {
   if (deliveryFee() != null) {
     const { bike, car, bikeFrom, bikeTo } = quote.fees, hour = t => fmtTime(toMin(t)).replace(":00", "");
@@ -1707,7 +1708,7 @@ async function getQuote(again) {
   if (!again && quote.postal === code && quote.state !== "error") return;
   Object.assign(quote, { postal: code, state: "loading", fees: null });
   setFeeStatus("Working out the delivery fee…"); showTotals();
-  let state = "error", fees = null, text = "We couldn't work out the delivery fee. Try again in a moment, or choose Pay later for the delivery fee.";
+  let state = "error", fees = null, text = "We couldn't work out the delivery fee. Try again in a moment, or untick \"Include delivery fee\" above to pay it later.";
   try {
     const res = await fetch(`${WORKER}/delivery?code=${code}`);
     const data = await res.json().catch(() => ({}));
@@ -1898,7 +1899,7 @@ async function handlePaymentReturn() {
       $("cnotes").value = o.notes || "";
       const ful = document.querySelector(`input[name="ful"][value="${o.fulfilment}"]`);
       if (ful) ful.checked = true;
-      document.querySelector(`input[name="feepay"][value="${o.feeLater ? "later" : "now"}"]`).checked = true;
+      $("feenow").checked = !o.feeLater;
       updateFul();
       $("cpostal").value = o.postal || ""; $("caddr").value = o.street || ""; $("cunit").value = o.unit || "";
       if (o.fulfilment === "delivery") getQuote();
