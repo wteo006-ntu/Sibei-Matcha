@@ -277,6 +277,7 @@
   .addr-status, .field-err { margin:-8px 0 0; font-size:.8rem; font-weight:600; color:var(--muted); }
   .addr-status.ok { color:var(--m700); }
   #feepay-hint { font-size:.75rem; }
+  #addr-status { color:#000; }
   .addr-status.unpaid { color:#b3261e; }   /* delivery fee not included in the payment */
   .time-hint { margin:-8px 0 0; font-size:.8rem; font-weight:600; color:var(--muted); }
   .time-hint.err { color:#b3261e; }
@@ -495,15 +496,19 @@
       <p class="addr-status" id="addr-status" hidden></p>
       <label>Address<input id="caddr" autocomplete="street-address" placeholder="Block, street, building"></label>
       <label>Unit number (optional)<input id="cunit" placeholder="e.g. #05-12"></label>
-      <label class="tick"><input type="checkbox" id="feenow" checked aria-describedby="feepay-hint"><span>Include delivery fee in this payment</span></label>
-      <p class="addr-status" id="feepay-hint"></p>
-      <p class="addr-status fee-status" id="fee-status" role="status" hidden></p>
     </div>
     <div class="two">
       <label><span id="date-label">Pickup date</span><input id="cdate" type="date" required></label>
       <label><span id="time-label">Pickup time</span><input id="ctime" type="time" step="60" required></label>
     </div>
     <p class="time-hint" id="time-hint"></p>
+    <fieldset id="fee-box" hidden><legend>Delivery fee</legend>
+      <div class="addr-box">
+        <label class="tick"><input type="checkbox" id="feenow" checked aria-describedby="feepay-hint"><span>Include delivery fee in this payment</span></label>
+        <p class="addr-status" id="feepay-hint"></p>
+        <p class="addr-status fee-status" id="fee-status" role="status" hidden></p>
+      </div>
+    </fieldset>
     <label>Notes<textarea id="cnotes" rows="2" placeholder="e.g. oat milk, less ice"></textarea></label>
     <button type="submit" class="send" id="pay-btn">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/></svg>
@@ -1664,7 +1669,7 @@ $("ctime").addEventListener("change", checkTime);
 ["input", "change"].forEach(t => $("ctime").addEventListener(t, () => showFee()));   // day or late-night fee
 function updateFul() {
   const del = fulfilment() === "delivery";
-  $("addr-box").hidden = !del;
+  $("addr-box").hidden = $("fee-box").hidden = !del;
   $("cpostal").required = $("caddr").required = del;
   $("date-label").textContent = del ? "Delivery date" : "Pickup date";
   $("time-label").textContent = del ? "Delivery time" : "Pickup time";
@@ -1740,9 +1745,10 @@ updateFul();
 
 // Postal code: 6 digits; looks up the address through the payment helper (OneMap), if it's set up
 let postalReq = 0;
-function setAddrStatus(text, ok) {
+let foundAddr = "";            // the address filled in by the last lookup
+function setAddrStatus(text) {
   const s = $("addr-status");
-  s.textContent = text; s.hidden = !text; s.classList.toggle("ok", !!ok);
+  s.textContent = text; s.hidden = !text;
 }
 $("cpostal").addEventListener("input", () => {
   const box = $("cpostal"), v = box.value.replace(/\D/g, "").slice(0, 6);
@@ -1760,14 +1766,23 @@ async function lookupPostal(code) {
     const data = await res.json().catch(() => ({}));
     if (mine !== postalReq) return;
     if (res.ok && data.address) {
-      $("caddr").value = data.address;
-      setAddrStatus("✓ Address found. Please add your unit number if you have one.", true);
+      $("caddr").value = foundAddr = data.address;
+      setAddrStatus("");
+    } else if (res.status === 404) {
+      $("caddr").value = foundAddr = "";                 // don't keep the address of another postal code
+      setAddrStatus("We couldn't find that postal code. Please type your address.");
     } else {
-      setAddrStatus(res.status === 404 ? "We couldn't find that postal code. Please type your address." : "Please type your address below.");
+      lookupFailed();
     }
   } catch (_) {
-    if (mine === postalReq) setAddrStatus("Please type your address below.");
+    if (mine === postalReq) lookupFailed();
   }
+}
+// The lookup isn't working: keep what the customer typed, but not the address of an earlier postal code
+function lookupFailed() {
+  if (foundAddr && $("caddr").value === foundAddr) $("caddr").value = "";
+  foundAddr = "";
+  setAddrStatus("Please type your address below.");
 }
 
 // Simple message box (payment received / cancelled / problems)
