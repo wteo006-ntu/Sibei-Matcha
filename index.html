@@ -334,8 +334,13 @@
     .search input { padding-top:12px; padding-bottom:12px; }
     .art { height:200px; }
   }
-  /* Phones: "i" on the photo, and the window with the full details of a drink */
-  .more { display:none; }
+  /* "i" on the photo, and the window with the full details of a drink */
+  #grid .card { cursor:pointer; }
+  #grid .card .foot { cursor:default; }
+  .more { display:grid; place-items:center; position:absolute; right:2px; bottom:2px; z-index:1; width:44px; height:44px; padding:0; border:0; background:none; cursor:pointer; }
+  .more span { width:28px; height:28px; border-radius:50%; background:rgba(255,254,250,.94); color:var(--m700); box-shadow:0 1px 6px rgba(0,0,0,.22);
+    display:grid; place-items:center; font:italic 700 1rem/1 Georgia,serif; transition:background .15s, color .15s; }
+  #grid .card:hover .more span { background:var(--m700); color:#fff; }
   #detail .sheet { gap:12px; padding-top:0; }
   #detail .art { height:250px; margin:0 -24px; }
   #detail .x { position:absolute; top:14px; right:14px; z-index:2; background:rgba(255,254,250,.94); box-shadow:0 2px 10px rgba(0,0,0,.18); }
@@ -345,6 +350,16 @@
   #detail .d-foot { display:flex; align-items:center; gap:12px; margin-top:8px; }
   #detail .d-foot .send { flex:1; padding:14px 12px; }
   #detail .stepper input.qty { width:34px; }
+  @media (min-width:761px) {                       /* computers: photo on the left, details on the right */
+    #detail { max-width:860px; }
+    #detail .sheet { display:grid; grid-template-columns:1.1fr 1fr; grid-template-rows:1fr auto auto auto auto auto 1fr; column-gap:36px; row-gap:14px; padding:0 36px 0 0; }
+    #detail .sheet > * { grid-column:2; }
+    #detail .art { grid-column:1; grid-row:1 / -1; height:auto; min-height:440px; margin:0; }
+    #detail .art svg { height:380px; align-self:end; }
+    #detail .art svg.bowl { height:auto; width:260px; }
+    #detail h2 { grid-row:2; margin:0; font-size:2.1rem; padding-right:20px; }
+    #detail-text { grid-row:3; } #detail-price { grid-row:4; } #detail-sweet { grid-row:5; } #detail-foot { grid-row:6; }
+  }
   /* Phones: drinks as a compact list (small photo on the left, details on the right) */
   @media (max-width:640px) {
     #grid { grid-template-columns:1fr; gap:12px; }
@@ -363,10 +378,7 @@
     #grid .stepper input.qty { width:36px; }
     #grid .tag { top:8px; left:8px; font-size:.58rem; letter-spacing:.03em; padding:4px 8px; }
     #bundle-grid .art { height:150px; }
-    #grid .card { cursor:pointer; }
-    .more { display:grid; place-items:center; position:absolute; right:0; bottom:0; z-index:1; width:44px; height:44px; padding:0; border:0; background:none; cursor:pointer; }
-    .more span { width:24px; height:24px; border-radius:50%; background:rgba(255,254,250,.94); color:var(--m700); box-shadow:0 1px 6px rgba(0,0,0,.22);
-      display:grid; place-items:center; font:italic 700 .9rem/1 Georgia,serif; }
+    .more span { width:24px; height:24px; font-size:.9rem; }
   }
   @media (max-width:350px) {
     #grid .art { flex-basis:92px; } #grid .tag { top:6px; left:5px; font-size:.52rem; padding:4px 6px; white-space:nowrap; }
@@ -590,7 +602,7 @@ const SWEETNESS = ["0%", "25%", "50%", "75%", "100%"];
 //   tag    : small badge, e.g. "Bestseller" or "New" (optional)
 //   image  : the drink's photo, e.g. "images/classic-matcha-latte.jpg". Put the photo file in the
 //            "images" folder with that exact name. Until the photo exists, the drawing is shown instead.
-//   details: longer text, shown under the description when a phone customer taps the drink (optional)
+//   details: longer text, shown under the description in the window that opens when a customer taps the drink (optional)
 //   soldOut: true greys the drink out (optional)
 //   mini   : true draws a small sample-size cup; noStraw: true leaves out the straw (optional)
 //   testOnly: true hides the drink from customers. It only shows when you open the site with ?test
@@ -1102,8 +1114,7 @@ function tagFor(d) {
   return t;
 }
 
-// Phones: tapping a drink opens a window with the big photo and the full description
-const isPhone = matchMedia("(max-width:640px)");
+// Tapping or clicking a drink opens a window with the big photo and the full description
 const detailDlg = $("detail");
 function openDetail(d) {
   const art = $("detail-art"), foot = $("detail-foot"), had = cart[d.name] || 0, tag = tagFor(d);
@@ -1145,7 +1156,7 @@ function drinkCard(d) {
   more.append(el("span", "", "i"));
   more.onclick = () => openDetail(d);
   art.append(more);
-  card.onclick = e => { if (isPhone.matches && !e.target.closest("button, input, .foot")) openDetail(d); };
+  card.onclick = e => { if (!e.target.closest("button, input, .foot")) openDetail(d); };
 
   const info = el("div", "info");
   info.append(el("h3", "", d.name), el("p", "", d.desc || ""));
