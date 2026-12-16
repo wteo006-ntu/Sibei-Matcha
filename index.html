@@ -494,6 +494,7 @@
         <label><input type="radio" name="ful" value="delivery"><span>Delivery</span></label>
       </div>
     </fieldset>
+    <p class="addr-status" id="pickup-hint" hidden></p>
     <div class="addr-box" id="addr-box" hidden>
       <label>Postal code<input id="cpostal" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="e.g. 238823"></label>
       <p class="addr-status" id="addr-status" hidden></p>
@@ -601,6 +602,7 @@ const TAG_COLORS = {
 
 // Pickup / delivery at checkout. The delivery fees are in worker.js (DELIVERY_RATES), not here.
 const DELIVERY         = true;      // false = pickup only
+const PICKUP_ADDRESS   = "7 Jalan Bukit Merah, 150007";   // shown at checkout for pickup ("" hides it); also in contact.html
 const OPEN_TIME        = "00:00";   // earliest time customers can choose (24-hour clock); "00:00" = any time
 const CLOSE_TIME       = "23:59";   // latest time customers can choose
 const MIN_LEAD_MINUTES = 15;        // for today: earliest time is now + this many minutes (0 = any time not yet passed)
@@ -1673,6 +1675,8 @@ $("ctime").addEventListener("change", checkTime);
 function updateFul() {
   const del = fulfilment() === "delivery";
   $("addr-box").hidden = $("fee-box").hidden = !del;
+  $("pickup-hint").textContent = `Location : ${PICKUP_ADDRESS}`;
+  $("pickup-hint").hidden = del || !PICKUP_ADDRESS;
   $("cpostal").required = $("caddr").required = del;
   $("date-label").textContent = del ? "Delivery date" : "Pickup date";
   $("time-label").textContent = del ? "Delivery time" : "Pickup time";

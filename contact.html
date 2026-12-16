@@ -65,7 +65,7 @@
   .intro p { font-size:1.08rem; line-height:1.55; color:var(--muted); max-width:46ch; margin:0; }
 
   /* Ways to reach us */
-  .ways { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-top:36px; }
+  .ways { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:36px; }
   .way { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:24px; display:flex; flex-direction:column; gap:6px;
     transition:transform .25s, box-shadow .25s; }
   .way:hover { transform:translateY(-3px); box-shadow:0 2px 4px rgba(31,46,20,.05), 0 18px 40px rgba(31,46,20,.12); }
@@ -173,6 +173,14 @@
         <button class="btn ghost" type="button" data-copy="email">Copy</button>
       </div>
     </article>
+
+    <article class="way" id="address-card" hidden>
+      <span class="icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.3a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.7" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+      <h2>Location</h2>
+      <span class="value" id="address"></span>
+      <p class="hint">Please order first, then collect at your pickup time.</p>
+      <div class="row"><a class="btn" id="map-link" target="_blank" rel="noopener">Open in Google Maps</a></div>
+    </article>
   </section>
 
   <section class="msg" aria-labelledby="msg-title">
@@ -220,6 +228,7 @@
 const SHOP_NAME     = "Sibei Matcha";
 const PHONE_DISPLAY   = "+65 xxxxxxxx";     // phone number shown on the page (Call button uses this)
 const EMAIL           = "xxxxx@gmail.com";  // email shown on the page
+const PICKUP_ADDRESS  = "7 Jalan Bukit Merah, 150007";   // pickup location ("" hides the card); also in index.html
 const TIKTOK_URL      = "https://www.tiktok.com/@tiktok_sale_sg";                 // e.g. "https://www.tiktok.com/@yourname"  ("" hides the TikTok links)
 const WHATSAPP_DIGITS = "6581270360";       // used by "Chat with us" and "Send on WhatsApp": country code + number, digits only
 // While the phone or email above still contains "xxx", its Call / Send email / Copy buttons are hidden.
@@ -236,6 +245,11 @@ $("foot-mail").textContent = EMAIL;
 if (!/x{3,}/i.test(EMAIL)) $("foot-mail").href = "mailto:" + EMAIL;
 const topbarEl = $("topbar");
 addEventListener("scroll", () => topbarEl.classList.toggle("scrolled", scrollY > 8), { passive: true });
+if (PICKUP_ADDRESS) {
+  $("address").textContent = PICKUP_ADDRESS;
+  $("map-link").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(PICKUP_ADDRESS.replace(/,?\s*(\d{6})$/, ", Singapore $1"));
+  $("address-card").hidden = false;
+}
 if (TIKTOK_URL) {
   ["tiktok", "tiktok-btn"].forEach(id => { $(id).href = TIKTOK_URL; $(id).hidden = false; });
   $("tiktok-card").hidden = false;
